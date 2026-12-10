@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
@@ -94,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: AppInsets.screenH,
             child: Form(
               key: _formKey,
               child: Column(
@@ -110,7 +111,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Create an account to get started',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -119,7 +120,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: AppSpacing.s48),
                   AppTextField(
                     controller: _nameController,
                     textInputAction: TextInputAction.next,
@@ -133,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s12),
                   AppTextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -151,7 +152,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s12),
                   AppTextField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -181,7 +182,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s12),
                   AppTextField(
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirmPassword,
@@ -211,13 +212,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     },
                     onFieldSubmitted: (_) => _handleSignUp(),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.s32),
                   AppButton(
                     onPressed: isLoading ? null : _handleSignUp,
                     isLoading: isLoading,
                     child: const Text('Sign Up'),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.s24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

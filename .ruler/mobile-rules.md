@@ -257,7 +257,7 @@ Scaffold(
 - Unit and widget tests: `test/` directory
 - Fake a feature by overriding its repository provider with a class that
   implements the domain interface; fake HTTP with a custom
-  `HttpClientAdapter` (see `test/api_service_test.dart`), not a mocking library
+  `HttpClientAdapter` (see `test/services/api/api_service_test.dart`), not a mocking library
 - Integration tests: `integration_test/` directory
 - Use `flutter_test` package
 

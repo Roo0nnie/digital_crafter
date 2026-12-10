@@ -24,7 +24,7 @@ than generalising from this file.
 | ---------------------- | --------------------------------------------------- | ------ |
 | iOS privacy manifest   | `ios/Runner/PrivacyInfo.xcprivacy`                  | Done   |
 | Manifest wired to target | `ios/Runner.xcodeproj` → Runner → Resources       | Done   |
-| Manifest regression guard | `test/privacy_manifest_test.dart`                  | Done   |
+| Manifest regression guard | `test/platform/privacy_manifest_test.dart`                  | Done   |
 | Play Data Safety form  | Play Console (no repo artifact)                     | Answers below |
 | Account deletion (iOS/Android) | `features/profile/.../delete_account_tile.dart` | Done   |
 | Account deletion (web) | `apps/web` — **not built**                          | Gap    |
@@ -267,13 +267,13 @@ flutter build ipa --release \
 - `observability-sentry` — how the dual-gate `SENTRY_ENABLED` + DSN rule works
   and where the shared redaction policy lives. That skill covers *how* telemetry
   is wired; this one covers *what you must declare* because of it.
-- `test/privacy_manifest_test.dart` — the guard. It fails if the manifest leaves
+- `test/platform/privacy_manifest_test.dart` — the guard. It fails if the manifest leaves
   the Resources phase, if a `Linked` flag drifts, if a reason code is not on
   Apple's list, or if a privacy-relevant Sentry/PostHog option is flipped on
   without the manifest following.
-- `test/auth_hardening_test.dart` — the Android release-signing and manifest
+- `test/platform/android_release_test.dart` — the Android release-signing and manifest
   hardening equivalents.
-- `test/delete_account_test.dart` — what the delete request sends, how each
+- `test/features/auth/data/repositories/delete_account_test.dart` — what the delete request sends, how each
   refusal is classified, and that a refused delete leaves the session cookie
   on disk.
 - `packages/db/src/orphaned-user-rows.spec.ts` — the two tables no foreign key

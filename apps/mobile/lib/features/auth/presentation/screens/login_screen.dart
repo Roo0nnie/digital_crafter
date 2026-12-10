@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
@@ -92,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: AppInsets.screenH,
             child: Form(
               key: _formKey,
               child: Column(
@@ -104,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     size: 64,
                     color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.s32),
                   Text(
                     'Welcome Back',
                     style: theme.textTheme.headlineLarge?.copyWith(
@@ -115,7 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Sign in to continue',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -124,7 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: AppSpacing.s48),
                   AppTextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -142,7 +143,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s12),
                   AppTextField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -173,13 +174,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     onFieldSubmitted: (_) => _handleSignIn(),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.s32),
                   AppButton(
                     onPressed: isLoading ? null : _handleSignIn,
                     isLoading: isLoading,
                     child: const Text('Sign In'),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.s24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

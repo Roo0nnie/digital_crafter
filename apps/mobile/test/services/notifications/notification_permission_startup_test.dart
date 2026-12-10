@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// still register before `runApp`; only the request moves after it.
 ///
 /// The plugin is a platform channel, so this reads the startup source, the
-/// same way `auth_hardening_test.dart` checks build files.
+/// same way `platform/android_release_test.dart` checks build files.
 void main() {
   final service = File(
     'lib/services/notifications/notification_service.dart',

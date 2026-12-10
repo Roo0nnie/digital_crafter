@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/tour/tour_item.dart';
@@ -26,7 +27,7 @@ class AccountScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
         children: [
           // Avatar + name header
           TourItem(
@@ -37,8 +38,8 @@ class AccountScreen extends ConsumerWidget {
                 'Your avatar is generated from your name initial. '
                 'Tap to customize in a future update.',
             child: AppCard(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s24),
               child: Column(
                 children: [
                   CircleAvatar(
@@ -58,7 +59,7 @@ class AccountScreen extends ConsumerWidget {
                           )
                         : null,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.s16),
                   Text(
                     user?.name ?? 'Unknown',
                     style: theme.textTheme.headlineMedium?.copyWith(
@@ -68,7 +69,7 @@ class AccountScreen extends ConsumerWidget {
                       height: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.s4),
                   Text(
                     user?.email ?? '',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -80,7 +81,7 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
 
           // Account details section
           TourItem(
@@ -165,7 +166,7 @@ class AccountScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
 
           // Account deletion. Deliberately not wrapped in a TourItem: the
           // feature tour walks a new user through the screen, and the one
@@ -177,7 +178,7 @@ class AccountScreen extends ConsumerWidget {
               SettingsGroup(children: [DeleteAccountTile()]),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.s24),
         ],
       ),
     );

@@ -9,7 +9,10 @@ abstract interface class AuthRepository {
   /// The current session, or `null` when signed out or unreachable.
   Future<AuthSession?> getSession();
 
-  Future<AuthSession?> signIn({required String email, required String password});
+  Future<AuthSession?> signIn({
+    required String email,
+    required String password,
+  });
 
   Future<AuthSession?> signUp({
     required String email,

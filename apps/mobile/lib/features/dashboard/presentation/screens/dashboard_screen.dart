@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/tour/tour_item.dart';
@@ -26,7 +27,7 @@ class DashboardScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -42,7 +43,7 @@ class DashboardScreen extends ConsumerWidget {
                       height: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Welcome to Turbo Template',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -52,7 +53,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpacing.s32),
               TourItem(
                 tabIndex: 0,
                 order: 1,
@@ -61,11 +62,11 @@ class DashboardScreen extends ConsumerWidget {
                 child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 8,
+                      horizontal: AppSpacing.card,
+                      vertical: AppSpacing.s8,
                     ),
                     leading: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpacing.s12),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.primaryContainer.withValues(
                           alpha: 0.5,
@@ -97,7 +98,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s12),
               TourItem(
                 tabIndex: 0,
                 order: 2,
@@ -106,11 +107,11 @@ class DashboardScreen extends ConsumerWidget {
                 child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 8,
+                      horizontal: AppSpacing.card,
+                      vertical: AppSpacing.s8,
                     ),
                     leading: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpacing.s12),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.primaryContainer.withValues(
                           alpha: 0.5,

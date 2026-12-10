@@ -9,6 +9,7 @@ import 'package:mobile/features/todos/presentation/providers/todos_provider.dart
 import 'package:mobile/shared/widgets/task_tile.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
+import 'package:mobile/shared/widgets/state_views.dart';
 
 class TodosScreen extends ConsumerWidget {
   const TodosScreen({super.key});
@@ -30,94 +31,27 @@ class TodosScreen extends ConsumerWidget {
           child: const Text('Todos'),
         ),
       ),
-      body: todosAsync.when(
-        data: (todos) {
-          if (todos.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.checklist_rounded,
-                    size: 48,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.15),
-                  ),
-                  const SizedBox(height: AppSpacing.section),
-                  Text(
-                    'No tasks yet',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      letterSpacing: -0.5,
-                      height: 1.1,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.label),
-                  Text(
-                    'Tap + to create one',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(
-                        alpha: 0.38,
-                      ),
-                      height: 1.47,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () => ref.read(todosListProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-              itemCount: todos.length,
-              separatorBuilder: (context, index) => Divider(
-                height: 0.5,
-                thickness: 0.5,
-                color: theme.colorScheme.outlineVariant,
-              ),
-              itemBuilder: (context, index) {
-                final todo = todos[index];
-                return _TodoItem(todo: todo);
-              },
+      body: AsyncValueView(
+        value: todosAsync,
+        errorTitle: 'Failed to load todos',
+        onRetry: () => ref.invalidate(todosListProvider),
+        isEmpty: (todos) => todos.isEmpty,
+        empty: const EmptyView(
+          icon: Icons.checklist_rounded,
+          title: 'No tasks yet',
+          message: 'Tap + to create one',
+        ),
+        data: (todos) => RefreshIndicator(
+          onRefresh: () => ref.read(todosListProvider.notifier).refresh(),
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+            itemCount: todos.length,
+            separatorBuilder: (context, index) => Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: theme.colorScheme.outlineVariant,
             ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: AppInsets.screenH,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: theme.colorScheme.error,
-                ),
-                const SizedBox(height: AppSpacing.group),
-                Text(
-                  'Failed to load todos',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.label),
-                // A fixed sentence per failure type. `error.toString()` used to
-                // be shown here, which put the request URL on screen.
-                Text(
-                  error.userMessage,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.group),
-                FilledButton.tonal(
-                  onPressed: () => ref.invalidate(todosListProvider),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
+            itemBuilder: (context, index) => _TodoItem(todo: todos[index]),
           ),
         ),
       ),

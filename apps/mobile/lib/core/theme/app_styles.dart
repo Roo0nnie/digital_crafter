@@ -19,6 +19,7 @@ class AppSpacing {
   static const double s40 = 40.0;
   static const double s48 = 48.0;
   static const double s56 = 56.0;
+  static const double s64 = 64.0;
 
   // Semantic tokens: what the space is for, not how big it is.
 

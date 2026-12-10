@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -140,7 +141,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             'sessions on every device. It happens immediately and cannot be '
             'undone.',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           AppTextField(
             controller: _password,
             labelText: 'Password',
@@ -151,7 +152,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             onFieldSubmitted: (_) => _deleting ? null : _submit(),
           ),
           if (_error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s12),
             Text(
               _error!,
               style: theme.textTheme.bodySmall?.copyWith(

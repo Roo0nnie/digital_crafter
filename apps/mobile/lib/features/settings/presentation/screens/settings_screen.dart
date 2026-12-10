@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,8 +35,8 @@ class SettingsScreen extends ConsumerWidget {
             title: 'Your Profile',
             description: 'View your account details at a glance.',
             child: AppCard(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(24),
+              margin: const EdgeInsets.all(AppSpacing.s16),
+              padding: const EdgeInsets.all(AppSpacing.s24),
               child: Row(
                 children: [
                   CircleAvatar(
@@ -50,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.s16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +64,7 @@ class SettingsScreen extends ConsumerWidget {
                             height: 1.1,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.s4),
                         Text(
                           user?.email ?? '',
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -126,7 +127,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
 
           // Shown only while notifications are off.
           const NotificationSettingsTile(),
@@ -227,7 +228,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.s24),
         ],
       ),
     );

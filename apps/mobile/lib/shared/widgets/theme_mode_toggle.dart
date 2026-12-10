@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
@@ -30,7 +31,7 @@ class ThemeModeSwitch extends ConsumerWidget {
                     context,
                   ).colorScheme.onSurface.withValues(alpha: 0.5),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
         ],
         Switch.adaptive(
           value: isDark,
@@ -41,7 +42,7 @@ class ThemeModeSwitch extends ConsumerWidget {
           },
         ),
         if (showLabel) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
           Icon(
             Icons.dark_mode,
             size: 18,
@@ -184,7 +185,7 @@ class ThemeModeDropdown extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.brightness_auto, size: 20),
-              SizedBox(width: 8),
+              SizedBox(width: AppSpacing.s8),
               Text('System'),
             ],
           ),
@@ -195,7 +196,7 @@ class ThemeModeDropdown extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.light_mode, size: 20),
-              SizedBox(width: 8),
+              SizedBox(width: AppSpacing.s8),
               Text('Light'),
             ],
           ),
@@ -206,7 +207,7 @@ class ThemeModeDropdown extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.dark_mode, size: 20),
-              SizedBox(width: 8),
+              SizedBox(width: AppSpacing.s8),
               Text('Dark'),
             ],
           ),
@@ -322,7 +323,7 @@ class ThemeModeListTile extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 child: Text(
                   'Select Theme Mode',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -356,7 +357,7 @@ class ThemeModeListTile extends ConsumerWidget {
                 Icons.dark_mode,
                 currentMode == ThemeMode.dark,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s8),
             ],
           ),
         );

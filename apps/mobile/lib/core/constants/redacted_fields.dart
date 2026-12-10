@@ -4,7 +4,7 @@
 /// `packages/observability/src/redaction-manifest.json`, which is the single
 /// source of truth shared with the NestJS backend's Pino redaction config.
 /// Dart cannot import that JSON at compile time, so the list is duplicated
-/// here and `test/sentry_redaction_parity_test.dart` fails the build if the
+/// here and `test/core/constants/sentry_redaction_parity_test.dart` fails the build if the
 /// two ever diverge — including on ordering, so a reviewer diffing the two
 /// sees them line up.
 ///

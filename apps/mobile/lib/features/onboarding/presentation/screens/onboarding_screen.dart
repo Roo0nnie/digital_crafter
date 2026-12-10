@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +54,7 @@ class OnboardingScreen extends ConsumerWidget {
         ),
       ),
       next: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.s12),
         decoration: BoxDecoration(
           color: colorScheme.primaryContainer,
           shape: BoxShape.circle,
@@ -65,7 +66,10 @@ class OnboardingScreen extends ConsumerWidget {
         ),
       ),
       done: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s12,
+        ),
         decoration: BoxDecoration(
           color: colorScheme.primary,
           borderRadius: BorderRadius.circular(20),
@@ -94,12 +98,17 @@ class OnboardingScreen extends ConsumerWidget {
           borderRadius: BorderRadius.circular(24),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        spacing: const EdgeInsets.symmetric(horizontal: 4),
+        spacing: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
       ),
       isProgressTap: false,
       curve: Curves.easeOutCubic,
       scrollPhysics: const BouncingScrollPhysics(),
-      controlsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      controlsPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        0,
+        AppSpacing.s24,
+        AppSpacing.s24,
+      ),
     );
   }
 
@@ -112,7 +121,7 @@ class OnboardingScreen extends ConsumerWidget {
   }) {
     return PageViewModel(
       titleWidget: Padding(
-        padding: const EdgeInsets.only(top: 48), // Generous spacing
+        padding: const EdgeInsets.only(top: AppSpacing.s48), // Generous spacing
         child: Text(
           title,
           textAlign: TextAlign.center,
@@ -125,7 +134,10 @@ class OnboardingScreen extends ConsumerWidget {
         ),
       ),
       bodyWidget: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s24,
+          vertical: AppSpacing.s16,
+        ),
         child: Text(
           body,
           textAlign: TextAlign.center,
@@ -143,7 +155,7 @@ class OnboardingScreen extends ConsumerWidget {
             // on a short viewport 64 + the 180 circle exceeds the slot the
             // carousel gives this widget, overflowing by a few pixels.
             // Letting the spacer absorb the shortfall keeps the art intact.
-            const Flexible(child: SizedBox(height: 64)),
+            const Flexible(child: SizedBox(height: AppSpacing.s64)),
             Container(
               width: 180,
               height: 180,
@@ -184,8 +196,8 @@ class OnboardingScreen extends ConsumerWidget {
       ),
       decoration: PageDecoration(
         imagePadding: EdgeInsets.zero,
-        bodyPadding: const EdgeInsets.symmetric(horizontal: 8),
-        titlePadding: const EdgeInsets.only(bottom: 0),
+        bodyPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+        titlePadding: EdgeInsets.zero,
         bodyAlignment: Alignment.center,
         imageAlignment: Alignment.center,
       ),

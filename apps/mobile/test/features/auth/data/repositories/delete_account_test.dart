@@ -118,7 +118,10 @@ void main() {
   }) {
     final adapter = _FakeAdapter(statusCode: statusCode, body: body);
     final dio = Dio()..httpClientAdapter = adapter;
-    return (repository: AuthRepositoryImpl(AuthRemoteDataSource(dio), storage, jar), adapter: adapter);
+    return (
+      repository: AuthRepositoryImpl(AuthRemoteDataSource(dio), storage, jar),
+      adapter: adapter,
+    );
   }
 
   group('a successful delete', () {
@@ -175,7 +178,11 @@ void main() {
 
     test('keeps the session cookie when the host is unreachable', () async {
       final dio = Dio()..httpClientAdapter = _UnreachableAdapter();
-      final repository = AuthRepositoryImpl(AuthRemoteDataSource(dio), storage, jar);
+      final repository = AuthRepositoryImpl(
+        AuthRemoteDataSource(dio),
+        storage,
+        jar,
+      );
 
       await expectLater(
         repository.deleteAccount(password: 'correct-horse'),

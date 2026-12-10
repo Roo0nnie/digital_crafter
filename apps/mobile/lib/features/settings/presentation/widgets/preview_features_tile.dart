@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/services/analytics/feature_flags.dart';
@@ -36,7 +37,7 @@ class PreviewFeaturesTile extends ConsumerWidget {
             ),
           ],
         ),
-        SizedBox(height: 16),
+        SizedBox(height: AppSpacing.s16),
       ],
     );
   }
