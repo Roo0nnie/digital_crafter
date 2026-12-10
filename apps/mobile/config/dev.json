@@ -1,0 +1,13 @@
+{
+  "APP_ENV": "dev",
+  "APP_NAME": "Turbo Template Dev",
+  "APP_ID_SUFFIX": ".dev",
+  "API_BASE_URL": "",
+  "API_VERSION": "v1",
+  "SENTRY_ENABLED": false,
+  "SENTRY_DSN": "",
+  "SENTRY_ENVIRONMENT": "",
+  "POSTHOG_ENABLED": false,
+  "POSTHOG_PROJECT_TOKEN": "",
+  "POSTHOG_HOST": "https://us.i.posthog.com"
+}

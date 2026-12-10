@@ -1,3 +1,4 @@
+import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
-                    'Welcome to Turbo Template',
+                    'Welcome to ${AppInfo.name}',
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       height: 1.47,

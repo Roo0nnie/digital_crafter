@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
+import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
 
@@ -21,7 +22,7 @@ class App extends ConsumerWidget {
 
     return ToastificationWrapper(
       child: MaterialApp.router(
-        title: 'Turbo Template',
+        title: AppInfo.name,
         debugShowCheckedModeBanner: false,
         themeMode: mode,
         theme: light,

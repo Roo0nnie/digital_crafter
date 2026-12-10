@@ -1,2 +1,9 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+
+// App identity per environment. Defaults first; DartDefines.xcconfig, written
+// from --dart-define-from-file by the Runner scheme's pre-action, overrides
+// them. See config/README.md. `scripts/rename.mjs` rewrites APP_NAME.
+APP_NAME=Turbo Template
+APP_ID_SUFFIX=
+#include? "DartDefines.xcconfig"

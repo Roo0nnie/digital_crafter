@@ -22,11 +22,7 @@ void main() {
         final gradle = read('android/app/build.gradle.kts');
         expect(
           gradle,
-          isNot(
-            matches(
-              RegExp(r"""(namespace|applicationId) = "com.example.mobile"""),
-            ),
-          ),
+          isNot(matches(RegExp(r'baseApplicationId = "com\.example\.'))),
         );
         expect(gradle, isNot(contains('signingConfigs.getByName("debug")')));
         expect(gradle, contains('signingConfigs.getByName("release")'));
@@ -39,9 +35,11 @@ void main() {
       // The manifest names the activity `.MainActivity`, which Android resolves
       // against `namespace`. When the namespace moved and the Kotlin file did
       // not, every launch crashed with ClassNotFoundException.
+      final gradle = read('android/app/build.gradle.kts');
+      expect(gradle, contains('namespace = baseApplicationId'));
       final namespace = RegExp(
-        r'namespace = "([^"]+)"',
-      ).firstMatch(read('android/app/build.gradle.kts'))!.group(1)!;
+        r'val baseApplicationId = "([^"]+)"',
+      ).firstMatch(gradle)!.group(1)!;
       final activity = File(
         'android/app/src/main/kotlin/${namespace.replaceAll('.', '/')}/MainActivity.kt',
       );
@@ -50,7 +48,22 @@ void main() {
         isTrue,
         reason: 'expected ${activity.path}',
       );
-      expect(activity.readAsStringSync(), startsWith('package $namespace\n'));
+      // \r? so a Windows checkout with autocrlf passes too.
+      expect(
+        activity.readAsStringSync(),
+        matches(RegExp('^package ${RegExp.escape(namespace)}\\r?\\n')),
+      );
+    });
+
+    test('the environment config sets the app id suffix and label', () {
+      final gradle = read('android/app/build.gradle.kts');
+      expect(gradle, contains('project.findProperty("dart-defines")'));
+      expect(gradle, contains('dartDefines["APP_ID_SUFFIX"]'));
+      expect(gradle, contains('"app_name", dartDefines["APP_NAME"]'));
+      expect(
+        read('android/app/src/main/AndroidManifest.xml'),
+        contains('android:label="@string/app_name"'),
+      );
     });
 
     test('the application-id warning is recorded where it is set', () {

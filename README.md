@@ -204,7 +204,7 @@ changes are needed; if it splits web/api across different domains, update
 | `COMPOSE_PROFILES`                      | ❌            | Root/Docker          | `docker-proxy` runs bundled Nginx; empty = external proxy                                                                                                                                                      |
 | `SENTRY_ENABLED`                        | ❌            | Backend, Web, Mobile | Crash reporting master switch (off unless `true` **and** a DSN is set). Mobile reads it as a `--dart-define`, not an env var                                                                                   |
 | `SENTRY_DSN`                            | ❌            | Backend, Web, Mobile | Ingest DSN (backend + web server/edge; mobile takes it as a `--dart-define`)                                                                                                                                   |
-| `SENTRY_ENVIRONMENT`                    | ❌            | Backend, Web, Mobile | Environment tag. Backend/web default to `NODE_ENV`; mobile is a `--dart-define` defaulting to `development`                                                                                                    |
+| `SENTRY_ENVIRONMENT`                    | ❌            | Backend, Web, Mobile | Environment tag. Backend/web default to `NODE_ENV`; mobile derives it from `APP_ENV` in `apps/mobile/config/<env>.json` (`development` / `staging` / `production`)                                                                                                    |
 | `SENTRY_TRACES_SAMPLE_RATE`             | ❌            | Backend              | Trace sampling 0–1 (default: 0, errors only)                                                                                                                                                                   |
 | `NEXT_PUBLIC_SENTRY_ENABLED`            | ❌            | Web                  | Browser crash reporting switch                                                                                                                                                                                 |
 | `NEXT_PUBLIC_SENTRY_DSN`                | ❌            | Web                  | Browser ingest DSN                                                                                                                                                                                             |
@@ -310,17 +310,16 @@ Every surface needs _both_ an enable flag _and_ a DSN, but the checks differ:
   `SENTRY_ENVIRONMENT` falling back to `NODE_ENV`. Both expose a
   development-only diagnostics endpoint/page.
 - **Mobile** enables on `SENTRY_ENABLED=true` plus a _non-empty_ `SENTRY_DSN`.
-  The current implementation emits **no startup warning** and has **no
-  diagnostics screen** — verification means checking the Sentry dashboard. It
-  also defaults `SENTRY_ENVIRONMENT` to `development` unless a `--dart-define`
-  overrides it, since a Flutter build has no `NODE_ENV`.
+  The app refuses to start when the flag is on and the DSN is missing or
+  malformed (`AppConfig`); beyond that, verification means checking the
+  Sentry dashboard. `SENTRY_ENVIRONMENT` follows `APP_ENV` unless set.
 
 A clone with no Sentry account builds and runs exactly as it did before Sentry
 was added.
 
 Production wiring exists in `.github/workflows/deploy-production.yml` (inert
 until the GitHub Environment values below are set); staging is deliberately
-untouched. Mobile is configured with `--dart-define` at build time, not `.env`.
+untouched. Mobile is configured at build time from `apps/mobile/config/<env>.json`, not `.env`.
 
 See **[docs/sentry.md](docs/sentry.md)** for the full variable reference,
 per-app verification steps, the PII scrubbing contract, and the accepted

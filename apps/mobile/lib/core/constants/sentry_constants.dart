@@ -1,3 +1,5 @@
+import 'package:mobile/core/config/app_config.dart';
+
 /// Sentry configuration, resolved from build-time configuration.
 ///
 /// Follows the same rule as [ApiConstants]: nothing arrives from a bundled
@@ -28,11 +30,15 @@ class SentryConstants {
     defaultValue: false,
   );
 
-  /// Deployment environment tag attached to every event.
-  static const String environment = String.fromEnvironment(
+  static const String _environment = String.fromEnvironment(
     'SENTRY_ENVIRONMENT',
-    defaultValue: 'development',
   );
+
+  /// Deployment environment tag attached to every event: SENTRY_ENVIRONMENT
+  /// when set, otherwise derived from APP_ENV (`development`, `staging`,
+  /// `production`).
+  static String get environment =>
+      _environment.isNotEmpty ? _environment : AppConfig.env.label;
 
   /// App version, mirrored from `pubspec.yaml`'s `version:` field.
   ///

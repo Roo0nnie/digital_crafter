@@ -5,13 +5,14 @@
 	"private": true,
 	"license": "UNLICENSED",
 	"scripts": {
-		"build:android": "flutter build apk",
-		"build:ios": "flutter build ios",
-		"build:all": "flutter build apk && flutter build ios",
-		"dev:mobile": "flutter run",
+		"build:android": "flutter build appbundle --release --dart-define-from-file=config/prod.json",
+		"build:ios": "flutter build ipa --release --dart-define-from-file=config/prod.json",
+		"build:all": "flutter build appbundle --release --dart-define-from-file=config/prod.json && flutter build ipa --release --dart-define-from-file=config/prod.json",
+		"dev:mobile": "flutter run --dart-define-from-file=config/dev.json",
 		"test": "node ./scripts/flutter-test.mjs",
 		"test:cov": "node ./scripts/flutter-test.mjs",
 		"format:fix": "dart format",
-		"clean": "flutter clean"
+		"clean": "flutter clean",
+		"rename": "node ./scripts/rename.mjs"
 	}
 }

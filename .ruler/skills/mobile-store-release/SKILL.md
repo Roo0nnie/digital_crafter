@@ -252,14 +252,11 @@ pnpm --filter mobile test
 pnpm --filter @repo/db test
 cd apps/mobile && flutter analyze
 
-# Release builds must pass the defines, or telemetry ships off
-flutter build ipa --release \
-  --dart-define=SENTRY_ENABLED=true \
-  --dart-define=SENTRY_DSN=... \
-  --dart-define=SENTRY_ENVIRONMENT=production \
-  --dart-define=POSTHOG_ENABLED=true \
-  --dart-define=POSTHOG_PROJECT_TOKEN=... \
-  --dart-define=POSTHOG_HOST=https://eu.i.posthog.com
+# Release builds take the filled prod config (config/prod.example.json ->
+# config/prod.json, gitignored). Without SENTRY_* / POSTHOG_* set there,
+# telemetry ships off. AppConfig refuses to start on a broken config.
+flutter build appbundle --release --dart-define-from-file=config/prod.json
+flutter build ipa --release --dart-define-from-file=config/prod.json
 ```
 
 ## See Also

@@ -89,12 +89,6 @@ void main() {
       );
     });
 
-    test('the mobile .env.example warns that it is not bundled', () {
-      final example = read('.env.example');
-      expect(example.toLowerCase(), contains('not bundled'));
-      expect(example, contains('--dart-define'));
-    });
-
     test('release manifest denies cleartext, debug allows it', () {
       expect(
         read('android/app/src/main/AndroidManifest.xml'),

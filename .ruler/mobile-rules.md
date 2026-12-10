@@ -13,7 +13,8 @@ apps/mobile/lib/
 ├── main.dart              # Entry point: bootstrap, provider overrides
 ├── app.dart               # MaterialApp configuration
 ├── core/                  # App-wide building blocks, no feature logic
-│   ├── constants/         # Config read from --dart-define
+│   ├── config/            # AppConfig: environment + startup validation
+│   ├── constants/         # Values read from the build config
 │   ├── error/             # AppFailure, failure_mapper, failure_message
 │   ├── navigation/        # go_router, redirect rules, home_shell (tabs)
 │   ├── theme/             # Theme, AppSpacing, AppInsets, AppRadii
@@ -201,9 +202,17 @@ copy the session into headers or write tokens yourself.
 
 ### Config and secrets
 
-Config arrives via `--dart-define` (`ApiConstants`, `SentryConstants`,
-`PosthogConstants`). Never bundle `.env` as an asset, and never log a response
-body from an auth endpoint.
+Config arrives from `--dart-define-from-file=config/<env>.json` (dev,
+staging, prod; see `apps/mobile/config/README.md`) and is read by
+`AppConfig`, `ApiConstants`, `SentryConstants` and `PosthogConstants`.
+
+- Add a new build-time value to all three config files, to
+  `ConfigValues` (with a rule in `AppConfig.validate` if it can be wrong),
+  and to `config/README.md`. The config test rejects unknown keys.
+- The same file drives the native app id suffix and launcher name; there are
+  no `--flavor`s. Rename the app only with `scripts/rename.mjs`.
+- Never bundle `.env` as an asset, never commit a filled `staging.json` /
+  `prod.json`, and never log a response body from an auth endpoint.
 
 ## Feature Module Pattern
 

@@ -7,14 +7,16 @@ import 'package:flutter/foundation.dart';
 /// `.env` shipped inside every APK in cleartext, and a release built without
 /// configuration silently pointed at a non-TLS address instead of failing.
 ///
-/// Configuration now arrives via `--dart-define`, which is compiled in rather
-/// than bundled as a readable asset:
+/// Configuration now arrives from `config/<env>.json` via
+/// `--dart-define-from-file`, which is compiled in rather than bundled as a
+/// readable asset (see `config/README.md`):
 ///
 /// ```bash
-/// flutter build apk --release \
-///   --dart-define=API_BASE_URL=https://api.example.com/api \
-///   --dart-define=API_VERSION=v1
+/// flutter build appbundle --release --dart-define-from-file=config/prod.json
 /// ```
+///
+/// `AppConfig.ensureValid()` checks these values at startup; the checks below
+/// stay as the last line of defence.
 class ApiConstants {
   ApiConstants._();
 

@@ -157,7 +157,8 @@ re-sampling web needs a rebuild with a new `--build-arg`.
 
 ### Mobile (`apps/mobile`)
 
-Compile-time only, via `--dart-define`. Nothing arrives from a bundled `.env`
+Compile-time only, from `--dart-define-from-file=config/<env>.json` (see
+`apps/mobile/config/README.md`). Nothing arrives from a bundled `.env`
 asset: a Flutter asset ships inside the APK in cleartext and is readable by
 unzipping it. Defaults live in
 `lib/core/constants/sentry_constants.dart`.
@@ -165,18 +166,17 @@ unzipping it. Defaults live in
 | Define | Default | Purpose |
 | --- | --- | --- |
 | `SENTRY_ENABLED` | `false` | Master switch. Only the literal `true` enables. |
-| `SENTRY_DSN` | empty | Ingest DSN. Must never be logged, printed or interpolated into a message. Checked for **non-emptiness only** — never parsed. |
-| `SENTRY_ENVIRONMENT` | `development` | Environment tag. There is no `NODE_ENV` in a Flutter build, so the literal `development` is the default unless a `--dart-define` overrides it. |
+| `SENTRY_DSN` | empty | Ingest DSN. Must never be logged, printed or interpolated into a message. Startup validation checks it is an `https://` URL without echoing it. |
+| `SENTRY_ENVIRONMENT` | from `APP_ENV` | Environment tag: `development`, `staging` or `production` from `APP_ENV`, unless set explicitly. |
 
 Reporting starts on `SENTRY_ENABLED=true` **plus** a non-empty `SENTRY_DSN`.
-Nothing warns when the flag is on and the DSN is missing or malformed, so check
-the dashboard rather than the console after changing these defines.
+`AppConfig.ensureValid()` stops the app at startup when the flag is on and the
+DSN is missing or not an `https://` URL, or when the flag is not `true` /
+`false`. Set the values in `config/<env>.json`:
 
-```bash
-flutter build apk --release \
-  --dart-define=SENTRY_ENABLED=true \
-  --dart-define=SENTRY_DSN=https://<publicKey>@<org>.ingest.sentry.io/<projectId> \
-  --dart-define=SENTRY_ENVIRONMENT=production
+```json
+"SENTRY_ENABLED": true,
+"SENTRY_DSN": "https://<publicKey>@<org>.ingest.sentry.io/<projectId>"
 ```
 
 There is **no `SENTRY_TRACES_SAMPLE_RATE` define**. `tracesSampleRate` is

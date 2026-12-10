@@ -430,6 +430,16 @@ jobs:
       - name: Test
         run: flutter test
 
+      # The rename script edits native files nothing else touches. Run it on a
+      # copy and check that Android and iOS still agree afterwards.
+      - name: Rename script
+        run: |
+          copy="$RUNNER_TEMP/rename-check"
+          cp -r . "$copy"
+          cd "$copy"
+          node scripts/rename.mjs --id com.acme.renamecheck --name "Rename Check"
+          flutter test test/platform test/core/config
+
       # The feature brick is template code nothing else compiles. Generate
       # both kinds of feature into this throwaway checkout and hold the output
       # to the same gates, so a brick that drifts from the app fails here, not

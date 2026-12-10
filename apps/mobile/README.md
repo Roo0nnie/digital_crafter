@@ -46,6 +46,9 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Develop
 
+`flutter run` alone is a dev build against the local backend. See
+[Build configuration](#build-configuration) for environments.
+
 ```bash
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # after editing @riverpod / @freezed files
@@ -57,30 +60,40 @@ dart format lib test && flutter analyze && flutter test
 
 ## Build configuration
 
-Configuration is compiled in with `--dart-define`. It is **not** read from a
-bundled `.env`: a Flutter asset ships inside the APK in cleartext and is
-readable by unzipping the package.
+Configuration is compiled in from one JSON file per environment in
+[`config/`](config/README.md). It is **not** read from a bundled `.env`: a
+Flutter asset ships inside the APK in cleartext.
 
 ```bash
-# Local development — no flags needed; debug falls back to the emulator alias
-flutter run
+flutter run                                          # dev debug, local backend, base app id
+flutter run --dart-define-from-file=config/dev.json  # dev: installs as <id>.dev, "<name> Dev"
 
-# Explicit backend
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api
-
-# Release
-flutter build apk --release \
-  --dart-define=API_BASE_URL=https://api.example.com/api \
-  --dart-define=API_VERSION=v1
+cp config/prod.example.json config/prod.json         # fill in; gitignored
+flutter build appbundle --release --dart-define-from-file=config/prod.json
+flutter build ipa --release --dart-define-from-file=config/prod.json
 ```
 
-A **release build refuses to start without `API_BASE_URL`** and requires
-`https://`. There is deliberately no fallback — a silent default is how a
-production build ends up talking plaintext to a laptop address. The release
-manifest denies cleartext traffic (`usesCleartextTraffic="false"`); the
-debug-only manifest re-enables it for local HTTP work.
+The same file sets the API URL, Sentry and PostHog, and the app id suffix
+and launcher name, on Android and iOS, so dev, staging and prod install side
+by side. There is no `--flavor`.
 
-CI builds must pass the define.
+`AppConfig.ensureValid()` runs first in `main()` and stops a misconfigured
+build with every problem listed: a release or staging/prod build without
+`API_BASE_URL`, plain `http://` for prod or release, a switch on without its
+credential, a misspelled boolean, an id suffix on prod. The release manifest
+denies cleartext traffic; the debug-only manifest re-enables it for local work.
 
-Never put a secret in a `--dart-define` either: compiled-in values are still
-recoverable from the binary. Secrets belong on the server.
+Never put a secret in the config: compiled-in values are recoverable from the
+binary. Secrets belong on the server.
+
+## Rename the app
+
+```bash
+node scripts/rename.mjs --id com.acme.shop --name "Acme Shop" --dry-run
+node scripts/rename.mjs --id com.acme.shop --name "Acme Shop"
+```
+
+Changes the bundle id and product name everywhere they live (Gradle, Kotlin
+package, Xcode project, xcconfig, `AppInfo`, `config/*.json`).
+`test/platform/app_identity_test.dart` fails if Android and iOS disagree.
+Do it before the first store upload: a published bundle id can never change.

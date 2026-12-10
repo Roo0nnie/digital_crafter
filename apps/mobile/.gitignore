@@ -59,3 +59,10 @@ bricks/**/hooks/build/
 bricks/**/hooks/.dart_tool/
 bricks/**/hooks/pubspec.lock
 mason-lock.json
+
+# Filled environment configs (see config/README.md)
+config/staging.json
+config/prod.json
+
+# Written by the Runner scheme pre-action from DART_DEFINES
+ios/Flutter/DartDefines.xcconfig
