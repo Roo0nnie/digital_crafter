@@ -398,7 +398,7 @@ jobs:
     needs: changes
     if: ${{ (needs.changes.outputs.mobile == 'true' || github.event_name == 'workflow_dispatch') && inputs.skip-e2e != true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     defaults:
@@ -429,6 +429,22 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      # The feature brick is template code nothing else compiles. Generate
+      # both kinds of feature into this throwaway checkout and hold the output
+      # to the same gates, so a brick that drifts from the app fails here, not
+      # in the next project built from the template.
+      - name: Feature brick
+        run: |
+          dart pub global activate mason_cli 0.1.4
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          mason get
+          mason make feature --name brick_check_items --entity brick_check_item --api true
+          mason make feature --name brick_check_home --entity unused --api false
+          dart run build_runner build --delete-conflicting-outputs
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze lib test
+          flutter test test/architecture_test.dart test/core/theme/spacing_guard_test.dart test/features/brick_check_items test/features/brick_check_home
 
   public-ids:
     name: Public ids

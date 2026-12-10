@@ -32,6 +32,18 @@ and [`.ruler/mobile-spacing.md`](../../.ruler/mobile-spacing.md).
 `test/architecture_test.dart` and `test/core/theme/spacing_guard_test.dart`
 enforce them.
 
+## New feature
+
+```bash
+dart pub global activate mason_cli   # once per machine
+mason get                            # once per clone
+mason make feature --name orders --entity order --api true
+dart run build_runner build --delete-conflicting-outputs
+```
+
+`--api false` makes a presentation-only feature. Details in
+[`bricks/feature/README.md`](bricks/feature/README.md).
+
 ## Develop
 
 ```bash

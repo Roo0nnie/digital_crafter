@@ -150,7 +150,10 @@ Requests go `screen → provider → repository → data source → ApiService �
 - **Repository interface**: what providers depend on, and what tests fake.
 
 The oRPC contracts return payloads **unwrapped** (a bare array or object), so
-decoders read the body directly. Endpoint paths live in `ApiConstants`.
+decoders read the body directly. A feature's endpoint paths live in its
+remote data source, built from `ApiConstants.versionedUrl`, so deleting the
+feature folder removes them. `ApiConstants` keeps the base URL and the auth
+routes.
 
 ```dart
 // data/datasources/todos_remote_data_source.dart
@@ -158,8 +161,10 @@ class TodosRemoteDataSource {
   const TodosRemoteDataSource(this._api);
   final ApiService _api;
 
+  static String get _base => '${ApiConstants.versionedUrl}/example/todos';
+
   Future<List<TodoDto>> fetchAll() => _api.get(
-    ApiConstants.todos,
+    _base,
     decode: (json) => Json.list(json, TodoDto.fromJson),
   );
 }
@@ -222,8 +227,27 @@ features/<feature>/
     └── widgets/
 ```
 
-Copy `features/todos/` (CRUD over the API) or `features/auth/` (credentials,
-custom error classification).
+Start a feature with the generator, not by copying a folder:
+
+```bash
+# once per machine, then once per clone
+dart pub global activate mason_cli
+cd apps/mobile && mason get
+
+mason make feature --name orders --entity order --api true    # owns API data
+mason make feature --name profile_stats --api false           # presentation only
+dart run build_runner build --delete-conflicting-outputs
+```
+
+It writes the layers in the table below plus mirrored tests, formats them,
+and prints the remaining steps (route, real fields, endpoint). See
+`apps/mobile/bricks/feature/README.md`. For patterns the brick leaves out,
+read `features/todos/` (mutations, optimistic updates) and `features/auth/`
+(credentials, custom error classification).
+
+When you change this standard, change the brick in the same PR. CI generates
+both kinds of feature from it and runs the format, analyze, architecture and
+spacing checks on the result.
 
 ### Which layers a feature has
 

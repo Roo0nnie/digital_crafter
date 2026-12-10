@@ -51,3 +51,11 @@ android/key.properties
 
 # Local `flutter analyze` output dumps
 analyze*.txt
+
+# Mason brick cache (mason get)
+.mason/
+# Mason hook build output
+bricks/**/hooks/build/
+bricks/**/hooks/.dart_tool/
+bricks/**/hooks/pubspec.lock
+mason-lock.json

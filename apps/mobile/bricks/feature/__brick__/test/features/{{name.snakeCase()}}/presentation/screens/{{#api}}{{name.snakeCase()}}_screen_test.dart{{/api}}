@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/error/app_failure.dart';
+import 'package:mobile/core/error/failure_message.dart';
+import 'package:mobile/features/{{name.snakeCase()}}/data/repositories/{{name.snakeCase()}}_repository_impl.dart';
+import 'package:mobile/features/{{name.snakeCase()}}/domain/entities/{{entity.snakeCase()}}.dart';
+import 'package:mobile/features/{{name.snakeCase()}}/domain/repositories/{{name.snakeCase()}}_repository.dart';
+import 'package:mobile/features/{{name.snakeCase()}}/presentation/screens/{{name.snakeCase()}}_screen.dart';
+
+/// A [{{name.pascalCase()}}Repository] with no HTTP: the seam the domain
+/// interface exists for.
+class _Fake{{name.pascalCase()}}Repository implements {{name.pascalCase()}}Repository {
+  _Fake{{name.pascalCase()}}Repository({this.items = const [], this.failWith});
+
+  final List<{{entity.pascalCase()}}> items;
+  final AppFailure? failWith;
+
+  @override
+  Future<List<{{entity.pascalCase()}}>> fetchAll() async {
+    if (failWith != null) throw failWith!;
+    return items;
+  }
+
+  @override
+  Future<{{entity.pascalCase()}}> fetchById(String id) async =>
+      items.firstWhere((item) => item.id == id);
+}
+
+Future<void> _pump(WidgetTester tester, {{name.pascalCase()}}Repository repo) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [{{name.camelCase()}}RepositoryProvider.overrideWithValue(repo)],
+      child: const MaterialApp(home: {{name.pascalCase()}}Screen()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('lists what the repository returns', (tester) async {
+    await _pump(
+      tester,
+      _Fake{{name.pascalCase()}}Repository(
+        items: const [{{entity.pascalCase()}}(id: '1', name: 'first')],
+      ),
+    );
+
+    expect(find.text('first'), findsOneWidget);
+  });
+
+  testWidgets('shows the empty view when there is nothing', (tester) async {
+    await _pump(tester, _Fake{{name.pascalCase()}}Repository());
+
+    expect(find.text('Nothing here yet'), findsOneWidget);
+  });
+
+  testWidgets('shows the fixed failure message, not server text', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Fake{{name.pascalCase()}}Repository(failWith: const NetworkFailure()),
+    );
+
+    expect(find.text(const NetworkFailure().userMessage), findsOneWidget);
+  });
+}

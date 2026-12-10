@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/core/theme/app_styles.dart';
+import 'package:mobile/features/{{name.snakeCase()}}/presentation/providers/{{name.snakeCase()}}_provider.dart';
+import 'package:mobile/shared/widgets/state_views.dart';
+
+class {{name.pascalCase()}}Screen extends ConsumerWidget {
+  const {{name.pascalCase()}}Screen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch({{name.camelCase()}}ListProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('{{name.titleCase()}}')),
+      body: AsyncValueView(
+        value: items,
+        onRetry: () => ref.invalidate({{name.camelCase()}}ListProvider),
+        isEmpty: (list) => list.isEmpty,
+        empty: const EmptyView(
+          icon: Icons.inbox_outlined,
+          title: 'Nothing here yet',
+        ),
+        data: (list) => RefreshIndicator(
+          onRefresh: () => ref.refresh({{name.camelCase()}}ListProvider.future),
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+            itemCount: list.length,
+            separatorBuilder: (context, index) => const Divider(height: 1),
+            itemBuilder: (context, index) =>
+                ListTile(title: Text(list[index].name)),
+          ),
+        ),
+      ),
+    );
+  }
+}
