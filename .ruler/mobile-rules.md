@@ -10,38 +10,36 @@ alwaysApply: false
 
 ```
 apps/mobile/lib/
-├── main.dart              # App entry point
+├── main.dart              # Entry point: bootstrap, provider overrides
 ├── app.dart               # MaterialApp configuration
-├── core/                  # App-wide building blocks
+├── core/                  # App-wide building blocks, no feature logic
 │   ├── constants/         # Config read from --dart-define
 │   ├── error/             # AppFailure, failure_mapper, failure_message
-│   ├── navigation/        # go_router, redirect logic
+│   ├── navigation/        # go_router, redirect rules, home_shell (tabs)
 │   ├── theme/             # Theme, AppSpacing, AppInsets, AppRadii
-│   └── widgets/           # App-level widgets (startup, tour)
+│   ├── tour/              # Optional feature tour (item, registry, storage)
+│   └── widgets/           # App-level widgets (startup screen)
 ├── features/              # One folder per user-facing feature
-│   └── [feature]/
-│       ├── domain/
-│       │   ├── entities/      # App models (freezed, no JSON)
-│       │   └── repositories/  # Abstract repository interfaces
-│       ├── data/
-│       │   ├── models/        # DTOs: the wire shape (freezed + json)
-│       │   ├── datasources/   # HTTP calls through ApiService only
-│       │   └── repositories/  # *_repository_impl.dart + its provider
-│       └── presentation/
-│           ├── providers/     # Riverpod notifiers
-│           ├── screens/       # Full-page widgets
-│           └── widgets/       # Feature-only widgets
-├── services/              # Integrations: api, analytics, notifications, storage
-│   └── api/               # api_client.dart (Dio + cookies), api_service.dart
+│   └── [feature]/         # see "Feature Module Pattern"
+├── services/              # Integrations
+│   ├── api/               # api_client.dart (Dio + cookies), api_service.dart
+│   ├── analytics/         # PostHog, feature flags
+│   ├── notifications/     # Local notifications
+│   └── storage/           # Device preferences, secure storage
 └── shared/
-    └── widgets/           # Reusable UI components
+    └── widgets/           # Reusable UI: buttons, fields, state_views
 ```
 
-`features/todos/` is the reference implementation of this layout. Features
-not yet migrated keep `data/` + `presentation/` until they are touched.
+Current features: `auth`, `todos` (full three layers), `account`,
+`dashboard`, `settings`, `onboarding` (presentation only).
 
 The mobile app is the **end-user** app. Admin features (user management,
 roles) live in `apps/web` only.
+
+**Dependency direction:** `presentation → domain ← data`. Presentation never
+imports another feature's `data/`; it reads other features through their
+providers (e.g. `currentUserProvider`). `core/` and `services/` never import
+a feature, except `core/navigation/`, which composes the screens.
 
 ## File Naming Conventions
 
@@ -100,12 +98,18 @@ class TodosList extends _$TodosList {
 
 // presentation/screens/todos_screen.dart
 final todosAsync = ref.watch(todosListProvider);
-return todosAsync.when(
+return AsyncValueView(
+  value: todosAsync,
+  onRetry: () => ref.invalidate(todosListProvider),
+  isEmpty: (todos) => todos.isEmpty,
+  empty: const EmptyView(icon: Icons.checklist_rounded, title: 'No tasks yet'),
   data: (todos) => TodoList(todos: todos),
-  loading: () => const Center(child: CircularProgressIndicator()),
-  error: (error, _) => ErrorView(message: error.userMessage), // never error.toString()
 );
 ```
+
+Render every `AsyncValue` through `AsyncValueView`
+(`shared/widgets/state_views.dart`) so loading, error and empty look the same
+on every screen. Its `ErrorView` shows only `error.userMessage`.
 
 After changing an annotated file, run
 `dart run build_runner build --delete-conflicting-outputs` and commit the
@@ -140,7 +144,8 @@ Requests go `screen → provider → repository → data source → ApiService �
 - **`ApiService`** (`services/api/api_service.dart`): `get` / `post` / `put` /
   `patch` / `delete` with a `decode` function. Returns a model or throws an
   `AppFailure`; a body of the wrong shape becomes `ParseFailure`.
-- **Data source**: HTTP only, returns DTOs.
+- **Data source**: HTTP only, returns DTOs. Uses `ApiService`, except auth
+  (see below).
 - **Repository impl**: DTO → entity. Implements the domain interface.
 - **Repository interface**: what providers depend on, and what tests fake.
 
@@ -177,9 +182,17 @@ TodosRepository todosRepository(Ref ref) =>
 ### Authentication
 
 Better Auth uses **cookie sessions** held in the Dio `PersistCookieJar`. Do not
-copy the session into headers or write tokens yourself; `AuthRepository` owns
-sign-in, sign-out (which purges the jar and secure storage) and account
-deletion.
+copy the session into headers or write tokens yourself.
+
+- `AuthRemoteDataSource` talks to Better Auth with `Dio` directly (it needs
+  status codes for diagnostics) and maps failures to `AppFailure`. It holds
+  the only logger, guarded by `kDebugMode`, and logs status and shape, never a
+  body.
+- `AuthRepositoryImpl` owns every credential: it stores the token, and purges
+  the cookie jar and secure storage on sign-out (always) and on a successful
+  account deletion (only then, so a refused delete leaves the user signed in).
+- Read the signed-in user with `currentUserProvider`; never reach into
+  `auth/data/` from another feature.
 
 ### Config and secrets
 
@@ -189,23 +202,60 @@ body from an auth endpoint.
 
 ## Feature Module Pattern
 
-Each feature is self-contained; copy `features/todos/`:
+The template's standard. Every feature has the same shape, so any developer
+can open any feature in any project built from it and know where things are.
 
 ```
-features/todos/
+features/<feature>/
 ├── domain/
-│   ├── entities/todo.dart
-│   └── repositories/todos_repository.dart
+│   ├── entities/<name>.dart              # app model: freezed, no JSON
+│   └── repositories/<feature>_repository.dart   # abstract interface
 ├── data/
-│   ├── models/todo_dto.dart
-│   ├── datasources/todos_remote_data_source.dart
-│   └── repositories/todos_repository_impl.dart
+│   ├── models/<name>_dto.dart            # wire shape: freezed + json, toEntity()
+│   ├── datasources/<feature>_remote_data_source.dart   # HTTP only
+│   └── repositories/<feature>_repository_impl.dart     # + its provider
+├── application/                          # OPTIONAL, see below
+│   └── <verb>_<noun>.dart                # use case / service
 └── presentation/
-    ├── providers/todos_provider.dart
-    └── screens/todos_screen.dart
+    ├── providers/<feature>_provider.dart # Riverpod notifiers
+    ├── screens/<name>_screen.dart
+    └── widgets/
 ```
 
-Add a `domain/usecases/` folder only when a feature has logic beyond CRUD.
+Copy `features/todos/` (CRUD over the API) or `features/auth/` (credentials,
+custom error classification).
+
+### Which layers a feature has
+
+| Feature kind | Layers | Example |
+| --- | --- | --- |
+| Owns data from the API | `domain/` + `data/` + `presentation/` | `todos`, `auth` |
+| Only shows other features' data or device preferences | `presentation/` only | `dashboard`, `settings`, `account`, `onboarding` |
+| Has real client-side logic | add `application/` | multi-step checkout, offline sync, pricing rules |
+
+- Device preferences (theme, onboarding flag) live in `services/storage/`,
+  not in a feature's `data/`.
+- **`application/` is opt-in.** Add a use case only when it does something:
+  combines repositories, enforces a rule, sequences steps. A use case that
+  only forwards to a repository is noise; providers call repositories
+  directly.
+- A second data source (e.g. `<feature>_local_data_source.dart` for an
+  offline cache) goes beside the remote one; the repository impl decides
+  which to use.
+
+### Layer rules
+
+| Layer | May import | Must not |
+| --- | --- | --- |
+| `domain/` | `freezed_annotation`, other `domain/` | Flutter, Dio, JSON, `data/`, `presentation/` |
+| `data/` | `domain/`, `services/api`, `core/error` | `presentation/`, widgets |
+| `application/` | `domain/` | `data/` (receives repositories via providers) |
+| `presentation/` | `domain/`, its own repository provider, `shared/`, `core/` | DTOs, data sources, `ApiService` |
+
+- Entities never carry credentials. `AuthSession` has no token; the token
+  stays in `auth/data/`.
+- The repository provider lives in the impl file and returns the
+  **interface** type, so tests override it with a fake.
 
 ## Spacing
 
@@ -254,19 +304,21 @@ Scaffold(
 
 ## Testing
 
-- Unit and widget tests: `test/` directory
-- Fake a feature by overriding its repository provider with a class that
-  implements the domain interface; fake HTTP with a custom
-  `HttpClientAdapter` (see `test/services/api/api_service_test.dart`), not a mocking library
-- Integration tests: `integration_test/` directory
-- Use `flutter_test` package
+`test/` mirrors `lib/`: the test for `lib/features/todos/data/repositories/
+todos_repository_impl.dart` lives in `test/features/todos/data/repositories/`.
+Checks on native config (manifests, Gradle, privacy manifest) live in
+`test/platform/`.
 
-```dart
-// test/features/todos/presentation/widgets/todo_card_test.dart
-testWidgets('TodoCard displays title', (tester) async {
-  await tester.pumpWidget(MaterialApp(
-    home: TodoCard(todo: Todo(title: 'Test')),
-  ));
-  expect(find.text('Test'), findsOneWidget);
-});
-```
+- **Repositories:** fake HTTP with a custom `HttpClientAdapter` (see
+  `test/services/api/api_service_test.dart`), not a mocking library.
+- **Providers:** override the repository provider with a class that
+  implements the domain interface (see
+  `test/features/todos/data/repositories/todos_repository_test.dart`).
+- **Widgets:** `testWidgets` with `ProviderScope` overrides.
+- **Source guards:** some rules are enforced by reading source, because the
+  violation renders fine: spacing tokens (`test/core/theme/`), log redaction
+  (`test/features/auth/data/`), config handling (`test/core/constants/`).
+  Moving a guarded file means updating its guard, not deleting it.
+- Integration tests go in `integration_test/`.
+
+Before pushing: `dart format lib test`, `flutter analyze`, `flutter test`.

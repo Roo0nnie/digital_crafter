@@ -1,19 +1,47 @@
 # mobile
 
-A new Flutter project.
+The Flutter end-user app of this monorepo: Riverpod 3, go_router, Dio with
+Better Auth cookie sessions, Sentry and PostHog. Admin features live in
+`apps/web`.
 
-## Getting Started
+## Structure
 
-This project is a starting point for a Flutter application.
+Feature-first, three layers per feature:
 
-A few resources to get you started if this is your first Flutter project:
+```
+lib/
+  core/        error, navigation, theme, tour, constants, widgets
+  services/    api (Dio + ApiService), analytics, notifications, storage
+  shared/      reusable widgets, including the loading/error/empty views
+  features/<feature>/
+    domain/        entities + repository interface
+    data/          DTOs, data sources, repository impl + provider
+    application/   optional: use cases, only when there is real logic
+    presentation/  providers, screens, widgets
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- `features/todos/` is the reference feature; `features/auth/` shows custom
+  error handling. Presentation-only features (`dashboard`, `settings`,
+  `account`, `onboarding`) skip `domain/` and `data/`.
+- Every failure is a typed `AppFailure`; screens show `error.userMessage`,
+  never server text.
+- Spacing comes from `AppSpacing` / `AppInsets` on an 8-point grid.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The full rules are in [`.ruler/mobile-rules.md`](../../.ruler/mobile-rules.md)
+and [`.ruler/mobile-spacing.md`](../../.ruler/mobile-spacing.md).
+`test/architecture_test.dart` and `test/core/theme/spacing_guard_test.dart`
+enforce them.
+
+## Develop
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # after editing @riverpod / @freezed files
+flutter run
+
+# Before pushing (CI runs the same)
+dart format lib test && flutter analyze && flutter test
+```
 
 ## Build configuration
 
