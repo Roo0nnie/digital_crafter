@@ -1,7 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/error/app_failure.dart';
@@ -10,33 +6,7 @@ import 'package:mobile/features/todos/data/repositories/todos_repository_impl.da
 import 'package:mobile/features/todos/domain/entities/todo.dart';
 import 'package:mobile/features/todos/domain/repositories/todos_repository.dart';
 import 'package:mobile/features/todos/presentation/providers/todos_provider.dart';
-import 'package:mobile/services/api/api_service.dart';
-
-class _FakeAdapter implements HttpClientAdapter {
-  _FakeAdapter(this.body);
-
-  final Object body;
-  RequestOptions? lastRequest;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    lastRequest = options;
-    return ResponseBody.fromString(
-      jsonEncode(body),
-      200,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../../../../helpers/fake_http.dart';
 
 /// A [TodosRepository] with no HTTP at all: the seam the domain interface
 /// exists for.
@@ -65,24 +35,19 @@ class _FakeTodosRepository implements TodosRepository {
   }
 }
 
-TodosRepositoryImpl _repositoryWith(_FakeAdapter adapter) =>
-    TodosRepositoryImpl(
-      TodosRemoteDataSource(
-        ApiService(
-          Dio(BaseOptions(baseUrl: 'https://api.test'))
-            ..httpClientAdapter = adapter,
-        ),
-      ),
-    );
+TodosRepositoryImpl _repositoryWith(FakeHttpAdapter adapter) =>
+    TodosRepositoryImpl(TodosRemoteDataSource(fakeApiService(adapter)));
 
 void main() {
   group('TodosRepositoryImpl', () {
     test('decodes the bare array the contract returns into entities', () async {
       final repo = _repositoryWith(
-        _FakeAdapter([
-          {'id': 1, 'title': 'a', 'completed': true},
-          {'id': 2, 'title': 'b'},
-        ]),
+        FakeHttpAdapter(
+          body: [
+            {'id': 1, 'title': 'a', 'completed': true},
+            {'id': 2, 'title': 'b'},
+          ],
+        ),
       );
 
       final todos = await repo.fetchAll();
@@ -94,7 +59,9 @@ void main() {
     });
 
     test('update sends only the fields that changed', () async {
-      final adapter = _FakeAdapter({'id': 1, 'title': 'a', 'completed': true});
+      final adapter = FakeHttpAdapter(
+        body: {'id': 1, 'title': 'a', 'completed': true},
+      );
       await _repositoryWith(adapter).update(1, completed: true);
 
       expect(adapter.lastRequest?.method, 'PUT');

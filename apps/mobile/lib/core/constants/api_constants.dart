@@ -78,7 +78,6 @@ class ApiConstants {
   // existing is a server-side decision, not a client one.
   static String get deleteAccount => '$versionedUrl/auth/delete-user';
 
-  // Todo endpoints (NestJS - oRPC)
-  static String get todos => '$versionedUrl/example/todos';
-  static String todoById(int id) => '$versionedUrl/example/todos/$id';
+  // Feature endpoints live in each feature's remote data source, built from
+  // [versionedUrl], so removing a feature removes its endpoints.
 }

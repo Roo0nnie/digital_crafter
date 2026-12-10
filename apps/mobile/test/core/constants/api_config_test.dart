@@ -47,8 +47,7 @@ void main() {
         ApiConstants.signUp,
         ApiConstants.signOut,
         ApiConstants.getSession,
-        ApiConstants.todos,
-        ApiConstants.todoById(1),
+        ApiConstants.deleteAccount,
       ]) {
         expect(url, startsWith(ApiConstants.versionedUrl));
       }
