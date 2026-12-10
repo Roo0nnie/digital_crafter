@@ -2,20 +2,20 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
-import 'package:mobile/core/widgets/tour_item.dart';
+import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
-import 'package:mobile/features/home/presentation/providers/tour_provider.dart';
-import 'package:mobile/features/home/presentation/widgets/notification_settings_tile.dart';
-import 'package:mobile/features/home/presentation/widgets/preview_features_tile.dart';
+import 'package:mobile/core/tour/tour_provider.dart';
+import 'package:mobile/features/settings/presentation/widgets/notification_settings_tile.dart';
+import 'package:mobile/features/settings/presentation/widgets/preview_features_tile.dart';
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
-import 'package:mobile/services/storage/tour_storage_service.dart';
+import 'package:mobile/core/tour/tour_storage_service.dart';
 import 'package:mobile/shared/widgets/app_card.dart';
 import 'package:mobile/shared/widgets/section_header.dart';
 import 'package:mobile/shared/widgets/settings_group.dart';
 
-class SettingsTab extends ConsumerWidget {
-  const SettingsTab({super.key});
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_styles.dart';
+import 'package:mobile/core/theme/app_styles.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;

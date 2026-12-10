@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:showcaseview/showcaseview.dart';
 
-import '../../features/home/presentation/providers/tour_provider.dart';
+import 'package:mobile/core/tour/tour_provider.dart';
 
 /// A self-registering tour-step wrapper.
 ///

@@ -1,11 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'user_model.freezed.dart';
-part 'user_model.g.dart';
+part 'user.freezed.dart';
 
+/// The signed-in user, as the app uses it.
 @freezed
-abstract class UserModel with _$UserModel {
-  const factory UserModel({
+abstract class User with _$User {
+  const factory User({
     required String id,
     required String name,
     required String email,
@@ -13,8 +13,5 @@ abstract class UserModel with _$UserModel {
     @Default(false) bool emailVerified,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) = _UserModel;
-
-  factory UserModel.fromJson(Map<String, dynamic> json) =>
-      _$UserModelFromJson(json);
+  }) = _User;
 }

@@ -13,7 +13,7 @@ part of 'auth_provider.dart';
 const authStateProvider = AuthStateProvider._();
 
 final class AuthStateProvider
-    extends $AsyncNotifierProvider<AuthState, SessionModel?> {
+    extends $AsyncNotifierProvider<AuthState, AuthSession?> {
   const AuthStateProvider._()
     : super(
         from: null,
@@ -33,20 +33,20 @@ final class AuthStateProvider
   AuthState create() => AuthState();
 }
 
-String _$authStateHash() => r'db4b94ac4ec4338d8b7e2b56957859ecbb279762';
+String _$authStateHash() => r'db16b92f6de3fddebaf26e244e38125f54134c78';
 
-abstract class _$AuthState extends $AsyncNotifier<SessionModel?> {
-  FutureOr<SessionModel?> build();
+abstract class _$AuthState extends $AsyncNotifier<AuthSession?> {
+  FutureOr<AuthSession?> build();
   @$mustCallSuper
   @override
   void runBuild() {
     final created = build();
-    final ref = this.ref as $Ref<AsyncValue<SessionModel?>, SessionModel?>;
+    final ref = this.ref as $Ref<AsyncValue<AuthSession?>, AuthSession?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<SessionModel?>, SessionModel?>,
-              AsyncValue<SessionModel?>,
+              AnyNotifier<AsyncValue<AuthSession?>, AuthSession?>,
+              AsyncValue<AuthSession?>,
               Object?,
               Object?
             >;
@@ -98,9 +98,8 @@ String _$isAuthenticatedHash() => r'8525d6f86afda12fa9e11929ac9b547dc4a445d2';
 @ProviderFor(currentUser)
 const currentUserProvider = CurrentUserProvider._();
 
-final class CurrentUserProvider
-    extends $FunctionalProvider<UserModel?, UserModel?, UserModel?>
-    with $Provider<UserModel?> {
+final class CurrentUserProvider extends $FunctionalProvider<User?, User?, User?>
+    with $Provider<User?> {
   const CurrentUserProvider._()
     : super(
         from: null,
@@ -117,21 +116,21 @@ final class CurrentUserProvider
 
   @$internal
   @override
-  $ProviderElement<UserModel?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<User?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  UserModel? create(Ref ref) {
+  User? create(Ref ref) {
     return currentUser(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(UserModel? value) {
+  Override overrideWithValue(User? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<UserModel?>(value),
+      providerOverride: $SyncValueProvider<User?>(value),
     );
   }
 }
 
-String _$currentUserHash() => r'0fbb2be69135daa7af6d5b1bc38096de546fa484';
+String _$currentUserHash() => r'81a1bcb2646f96a192f16591f392d3fb68007068';

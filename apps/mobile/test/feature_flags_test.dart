@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/features/home/presentation/widgets/preview_features_tile.dart';
+import 'package:mobile/features/settings/presentation/widgets/preview_features_tile.dart';
 import 'package:mobile/services/analytics/feature_flags.dart';
 
 /// Feature flags read as off unless PostHog positively says on.

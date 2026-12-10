@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:mobile/core/constants/posthog_constants.dart';
 import 'package:mobile/core/constants/sentry_constants.dart';
-import 'package:mobile/features/auth/data/auth_repository.dart';
-import 'package:mobile/features/auth/data/models/session_model.dart';
-import 'package:mobile/features/auth/data/models/user_model.dart';
+import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:mobile/features/auth/domain/entities/auth_session.dart';
+import 'package:mobile/features/auth/domain/entities/user.dart';
 import 'package:mobile/services/analytics/analytics_identity_marker.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -85,7 +85,7 @@ class AnalyticsIdentity {
 @Riverpod(keepAlive: true)
 class AuthState extends _$AuthState {
   @override
-  Future<SessionModel?> build() async {
+  Future<AuthSession?> build() async {
     // A restored session is an authenticated state like any other. Syncing only
     // after signIn() left every already-signed-in user — the common case on a
     // warm launch — reporting crashes anonymously.
@@ -122,7 +122,7 @@ class AuthState extends _$AuthState {
           .signUp(email: email, password: password, name: name),
     );
 
-    // Sign-up returns the same authenticated SessionModel as sign-in, so it is
+    // Sign-up returns the same authenticated AuthSession as sign-in, so it is
     // the same identity transition.
     _syncIdentity(state.hasValue ? state.value : null);
   }
@@ -179,7 +179,7 @@ class AuthState extends _$AuthState {
   /// Every transition routes through here — restore, sign-in, sign-up, sign-out
   /// and the failure paths of each — so an unauthenticated outcome clears the
   /// identity rather than leaving the previous user's id attached.
-  void _syncIdentity(SessionModel? session) {
+  void _syncIdentity(AuthSession? session) {
     final userId = session?.user.id;
     CrashReportingIdentity.apply(userId);
     AnalyticsIdentity.apply(userId);
@@ -193,7 +193,7 @@ bool isAuthenticated(Ref ref) {
 }
 
 @riverpod
-UserModel? currentUser(Ref ref) {
+User? currentUser(Ref ref) {
   final authState = ref.watch(authStateProvider);
   return authState.value?.user;
 }

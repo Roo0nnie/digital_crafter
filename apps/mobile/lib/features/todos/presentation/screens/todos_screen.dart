@@ -3,7 +3,7 @@ import 'package:mobile/core/error/failure_message.dart';
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
-import 'package:mobile/core/widgets/tour_item.dart';
+import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/features/todos/domain/entities/todo.dart';
 import 'package:mobile/features/todos/presentation/providers/todos_provider.dart';
 import 'package:mobile/shared/widgets/task_tile.dart';

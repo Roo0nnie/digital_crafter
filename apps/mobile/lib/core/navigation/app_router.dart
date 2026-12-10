@@ -7,7 +7,7 @@ import 'package:mobile/core/widgets/startup_screen.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:mobile/features/auth/presentation/screens/register_screen.dart';
-import 'package:mobile/features/home/presentation/screens/home_screen.dart';
+import 'package:mobile/core/navigation/home_shell.dart';
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:mobile/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
@@ -141,7 +141,7 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const HomeShell(),
       ),
     ],
     errorBuilder: (context, state) =>

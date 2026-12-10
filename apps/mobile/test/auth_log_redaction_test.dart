@@ -15,20 +15,31 @@ import 'package:flutter_test/flutter_test.dart';
 /// omits. What can be proven, and what actually regressed here, is that the
 /// forbidden pattern is absent and the guard is present.
 void main() {
-  final source = File('lib/features/auth/data/auth_repository.dart');
+  // The data source makes the HTTP calls and owns the only logger; the
+  // repository handles the token. Both are checked for credential leaks.
+  final source = File(
+    'lib/features/auth/data/datasources/auth_remote_data_source.dart',
+  );
+  final repository = File(
+    'lib/features/auth/data/repositories/auth_repository_impl.dart',
+  );
 
   late String contents;
+  late String repositoryContents;
 
   setUpAll(() {
-    expect(
-      source.existsSync(),
-      isTrue,
-      reason: 'auth_repository.dart moved — update this guard',
-    );
+    for (final file in [source, repository]) {
+      expect(
+        file.existsSync(),
+        isTrue,
+        reason: '${file.path} moved — update this guard',
+      );
+    }
     contents = source.readAsStringSync();
+    repositoryContents = repository.readAsStringSync();
   });
 
-  group('AuthRepository logging', () {
+  group('auth logging', () {
     test('never interpolates a response body into a log', () {
       expect(
         contents,
@@ -59,6 +70,11 @@ void main() {
     test('still logs status and shape, so failures remain diagnosable', () {
       expect(contents, contains(r'status=${response.statusCode}'));
       expect(contents, contains(r'type=${response.data.runtimeType}'));
+    });
+
+    test('the repository never logs at all', () {
+      expect(repositoryContents, isNot(contains('developer.log(')));
+      expect(repositoryContents, isNot(contains('print(')));
     });
 
     test('logs no credential field by name', () {

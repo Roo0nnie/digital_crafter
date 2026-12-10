@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'session_model.dart';
+part of 'session_dto.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,22 +13,22 @@ part of 'session_model.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$SessionData {
+mixin _$SessionDataDto {
 
  String? get id; String get token; String? get userId; DateTime? get expiresAt; DateTime? get createdAt; DateTime? get updatedAt;
-/// Create a copy of SessionData
+/// Create a copy of SessionDataDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SessionDataCopyWith<SessionData> get copyWith => _$SessionDataCopyWithImpl<SessionData>(this as SessionData, _$identity);
+$SessionDataDtoCopyWith<SessionDataDto> get copyWith => _$SessionDataDtoCopyWithImpl<SessionDataDto>(this as SessionDataDto, _$identity);
 
-  /// Serializes this SessionData to a JSON map.
+  /// Serializes this SessionDataDto to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionData&&(identical(other.id, id) || other.id == id)&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionDataDto&&(identical(other.id, id) || other.id == id)&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,15 +37,15 @@ int get hashCode => Object.hash(runtimeType,id,token,userId,expiresAt,createdAt,
 
 @override
 String toString() {
-  return 'SessionData(id: $id, token: $token, userId: $userId, expiresAt: $expiresAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'SessionDataDto(id: $id, token: $token, userId: $userId, expiresAt: $expiresAt, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SessionDataCopyWith<$Res>  {
-  factory $SessionDataCopyWith(SessionData value, $Res Function(SessionData) _then) = _$SessionDataCopyWithImpl;
+abstract mixin class $SessionDataDtoCopyWith<$Res>  {
+  factory $SessionDataDtoCopyWith(SessionDataDto value, $Res Function(SessionDataDto) _then) = _$SessionDataDtoCopyWithImpl;
 @useResult
 $Res call({
  String? id, String token, String? userId, DateTime? expiresAt, DateTime? createdAt, DateTime? updatedAt
@@ -56,14 +56,14 @@ $Res call({
 
 }
 /// @nodoc
-class _$SessionDataCopyWithImpl<$Res>
-    implements $SessionDataCopyWith<$Res> {
-  _$SessionDataCopyWithImpl(this._self, this._then);
+class _$SessionDataDtoCopyWithImpl<$Res>
+    implements $SessionDataDtoCopyWith<$Res> {
+  _$SessionDataDtoCopyWithImpl(this._self, this._then);
 
-  final SessionData _self;
-  final $Res Function(SessionData) _then;
+  final SessionDataDto _self;
+  final $Res Function(SessionDataDto) _then;
 
-/// Create a copy of SessionData
+/// Create a copy of SessionDataDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? token = null,Object? userId = freezed,Object? expiresAt = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_self.copyWith(
@@ -80,8 +80,8 @@ as DateTime?,
 }
 
 
-/// Adds pattern-matching-related methods to [SessionData].
-extension SessionDataPatterns on SessionData {
+/// Adds pattern-matching-related methods to [SessionDataDto].
+extension SessionDataDtoPatterns on SessionDataDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -94,10 +94,10 @@ extension SessionDataPatterns on SessionData {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SessionData value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SessionDataDto value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _SessionData() when $default != null:
+case _SessionDataDto() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -116,10 +116,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SessionData value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SessionDataDto value)  $default,){
 final _that = this;
 switch (_that) {
-case _SessionData():
+case _SessionDataDto():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -137,10 +137,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SessionData value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SessionDataDto value)?  $default,){
 final _that = this;
 switch (_that) {
-case _SessionData() when $default != null:
+case _SessionDataDto() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -160,7 +160,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String token,  String? userId,  DateTime? expiresAt,  DateTime? createdAt,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _SessionData() when $default != null:
+case _SessionDataDto() when $default != null:
 return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
@@ -181,7 +181,7 @@ return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdA
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String token,  String? userId,  DateTime? expiresAt,  DateTime? createdAt,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
-case _SessionData():
+case _SessionDataDto():
 return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
@@ -201,7 +201,7 @@ return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdA
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String token,  String? userId,  DateTime? expiresAt,  DateTime? createdAt,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
-case _SessionData() when $default != null:
+case _SessionDataDto() when $default != null:
 return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdAt,_that.updatedAt);case _:
   return null;
 
@@ -213,9 +213,9 @@ return $default(_that.id,_that.token,_that.userId,_that.expiresAt,_that.createdA
 /// @nodoc
 @JsonSerializable()
 
-class _SessionData implements SessionData {
-  const _SessionData({this.id, required this.token, this.userId, this.expiresAt, this.createdAt, this.updatedAt});
-  factory _SessionData.fromJson(Map<String, dynamic> json) => _$SessionDataFromJson(json);
+class _SessionDataDto implements SessionDataDto {
+  const _SessionDataDto({this.id, required this.token, this.userId, this.expiresAt, this.createdAt, this.updatedAt});
+  factory _SessionDataDto.fromJson(Map<String, dynamic> json) => _$SessionDataDtoFromJson(json);
 
 @override final  String? id;
 @override final  String token;
@@ -224,20 +224,20 @@ class _SessionData implements SessionData {
 @override final  DateTime? createdAt;
 @override final  DateTime? updatedAt;
 
-/// Create a copy of SessionData
+/// Create a copy of SessionDataDto
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SessionDataCopyWith<_SessionData> get copyWith => __$SessionDataCopyWithImpl<_SessionData>(this, _$identity);
+_$SessionDataDtoCopyWith<_SessionDataDto> get copyWith => __$SessionDataDtoCopyWithImpl<_SessionDataDto>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$SessionDataToJson(this, );
+  return _$SessionDataDtoToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionData&&(identical(other.id, id) || other.id == id)&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionDataDto&&(identical(other.id, id) || other.id == id)&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -246,15 +246,15 @@ int get hashCode => Object.hash(runtimeType,id,token,userId,expiresAt,createdAt,
 
 @override
 String toString() {
-  return 'SessionData(id: $id, token: $token, userId: $userId, expiresAt: $expiresAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'SessionDataDto(id: $id, token: $token, userId: $userId, expiresAt: $expiresAt, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SessionDataCopyWith<$Res> implements $SessionDataCopyWith<$Res> {
-  factory _$SessionDataCopyWith(_SessionData value, $Res Function(_SessionData) _then) = __$SessionDataCopyWithImpl;
+abstract mixin class _$SessionDataDtoCopyWith<$Res> implements $SessionDataDtoCopyWith<$Res> {
+  factory _$SessionDataDtoCopyWith(_SessionDataDto value, $Res Function(_SessionDataDto) _then) = __$SessionDataDtoCopyWithImpl;
 @override @useResult
 $Res call({
  String? id, String token, String? userId, DateTime? expiresAt, DateTime? createdAt, DateTime? updatedAt
@@ -265,17 +265,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$SessionDataCopyWithImpl<$Res>
-    implements _$SessionDataCopyWith<$Res> {
-  __$SessionDataCopyWithImpl(this._self, this._then);
+class __$SessionDataDtoCopyWithImpl<$Res>
+    implements _$SessionDataDtoCopyWith<$Res> {
+  __$SessionDataDtoCopyWithImpl(this._self, this._then);
 
-  final _SessionData _self;
-  final $Res Function(_SessionData) _then;
+  final _SessionDataDto _self;
+  final $Res Function(_SessionDataDto) _then;
 
-/// Create a copy of SessionData
+/// Create a copy of SessionDataDto
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? token = null,Object? userId = freezed,Object? expiresAt = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
-  return _then(_SessionData(
+  return _then(_SessionDataDto(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
@@ -291,22 +291,22 @@ as DateTime?,
 
 
 /// @nodoc
-mixin _$SessionModel {
+mixin _$SessionDto {
 
- SessionData get session; UserModel get user;
-/// Create a copy of SessionModel
+ SessionDataDto get session; UserDto get user;
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SessionModelCopyWith<SessionModel> get copyWith => _$SessionModelCopyWithImpl<SessionModel>(this as SessionModel, _$identity);
+$SessionDtoCopyWith<SessionDto> get copyWith => _$SessionDtoCopyWithImpl<SessionDto>(this as SessionDto, _$identity);
 
-  /// Serializes this SessionModel to a JSON map.
+  /// Serializes this SessionDto to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionModel&&(identical(other.session, session) || other.session == session)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionDto&&(identical(other.session, session) || other.session == session)&&(identical(other.user, user) || other.user == user));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,65 +315,65 @@ int get hashCode => Object.hash(runtimeType,session,user);
 
 @override
 String toString() {
-  return 'SessionModel(session: $session, user: $user)';
+  return 'SessionDto(session: $session, user: $user)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SessionModelCopyWith<$Res>  {
-  factory $SessionModelCopyWith(SessionModel value, $Res Function(SessionModel) _then) = _$SessionModelCopyWithImpl;
+abstract mixin class $SessionDtoCopyWith<$Res>  {
+  factory $SessionDtoCopyWith(SessionDto value, $Res Function(SessionDto) _then) = _$SessionDtoCopyWithImpl;
 @useResult
 $Res call({
- SessionData session, UserModel user
+ SessionDataDto session, UserDto user
 });
 
 
-$SessionDataCopyWith<$Res> get session;$UserModelCopyWith<$Res> get user;
+$SessionDataDtoCopyWith<$Res> get session;$UserDtoCopyWith<$Res> get user;
 
 }
 /// @nodoc
-class _$SessionModelCopyWithImpl<$Res>
-    implements $SessionModelCopyWith<$Res> {
-  _$SessionModelCopyWithImpl(this._self, this._then);
+class _$SessionDtoCopyWithImpl<$Res>
+    implements $SessionDtoCopyWith<$Res> {
+  _$SessionDtoCopyWithImpl(this._self, this._then);
 
-  final SessionModel _self;
-  final $Res Function(SessionModel) _then;
+  final SessionDto _self;
+  final $Res Function(SessionDto) _then;
 
-/// Create a copy of SessionModel
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? session = null,Object? user = null,}) {
   return _then(_self.copyWith(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as SessionData,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserModel,
+as SessionDataDto,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserDto,
   ));
 }
-/// Create a copy of SessionModel
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$SessionDataCopyWith<$Res> get session {
+$SessionDataDtoCopyWith<$Res> get session {
   
-  return $SessionDataCopyWith<$Res>(_self.session, (value) {
+  return $SessionDataDtoCopyWith<$Res>(_self.session, (value) {
     return _then(_self.copyWith(session: value));
   });
-}/// Create a copy of SessionModel
+}/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserModelCopyWith<$Res> get user {
+$UserDtoCopyWith<$Res> get user {
   
-  return $UserModelCopyWith<$Res>(_self.user, (value) {
+  return $UserDtoCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
   });
 }
 }
 
 
-/// Adds pattern-matching-related methods to [SessionModel].
-extension SessionModelPatterns on SessionModel {
+/// Adds pattern-matching-related methods to [SessionDto].
+extension SessionDtoPatterns on SessionDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -386,10 +386,10 @@ extension SessionModelPatterns on SessionModel {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SessionModel value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SessionDto value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _SessionModel() when $default != null:
+case _SessionDto() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -408,10 +408,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SessionModel value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SessionDto value)  $default,){
 final _that = this;
 switch (_that) {
-case _SessionModel():
+case _SessionDto():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -429,10 +429,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SessionModel value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SessionDto value)?  $default,){
 final _that = this;
 switch (_that) {
-case _SessionModel() when $default != null:
+case _SessionDto() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -450,9 +450,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SessionData session,  UserModel user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SessionDataDto session,  UserDto user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _SessionModel() when $default != null:
+case _SessionDto() when $default != null:
 return $default(_that.session,_that.user);case _:
   return orElse();
 
@@ -471,9 +471,9 @@ return $default(_that.session,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SessionData session,  UserModel user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SessionDataDto session,  UserDto user)  $default,) {final _that = this;
 switch (_that) {
-case _SessionModel():
+case _SessionDto():
 return $default(_that.session,_that.user);case _:
   throw StateError('Unexpected subclass');
 
@@ -491,9 +491,9 @@ return $default(_that.session,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SessionData session,  UserModel user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SessionDataDto session,  UserDto user)?  $default,) {final _that = this;
 switch (_that) {
-case _SessionModel() when $default != null:
+case _SessionDto() when $default != null:
 return $default(_that.session,_that.user);case _:
   return null;
 
@@ -505,27 +505,27 @@ return $default(_that.session,_that.user);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _SessionModel implements SessionModel {
-  const _SessionModel({required this.session, required this.user});
-  factory _SessionModel.fromJson(Map<String, dynamic> json) => _$SessionModelFromJson(json);
+class _SessionDto extends SessionDto {
+  const _SessionDto({required this.session, required this.user}): super._();
+  factory _SessionDto.fromJson(Map<String, dynamic> json) => _$SessionDtoFromJson(json);
 
-@override final  SessionData session;
-@override final  UserModel user;
+@override final  SessionDataDto session;
+@override final  UserDto user;
 
-/// Create a copy of SessionModel
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SessionModelCopyWith<_SessionModel> get copyWith => __$SessionModelCopyWithImpl<_SessionModel>(this, _$identity);
+_$SessionDtoCopyWith<_SessionDto> get copyWith => __$SessionDtoCopyWithImpl<_SessionDto>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$SessionModelToJson(this, );
+  return _$SessionDtoToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionModel&&(identical(other.session, session) || other.session == session)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionDto&&(identical(other.session, session) || other.session == session)&&(identical(other.user, user) || other.user == user));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -534,58 +534,58 @@ int get hashCode => Object.hash(runtimeType,session,user);
 
 @override
 String toString() {
-  return 'SessionModel(session: $session, user: $user)';
+  return 'SessionDto(session: $session, user: $user)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SessionModelCopyWith<$Res> implements $SessionModelCopyWith<$Res> {
-  factory _$SessionModelCopyWith(_SessionModel value, $Res Function(_SessionModel) _then) = __$SessionModelCopyWithImpl;
+abstract mixin class _$SessionDtoCopyWith<$Res> implements $SessionDtoCopyWith<$Res> {
+  factory _$SessionDtoCopyWith(_SessionDto value, $Res Function(_SessionDto) _then) = __$SessionDtoCopyWithImpl;
 @override @useResult
 $Res call({
- SessionData session, UserModel user
+ SessionDataDto session, UserDto user
 });
 
 
-@override $SessionDataCopyWith<$Res> get session;@override $UserModelCopyWith<$Res> get user;
+@override $SessionDataDtoCopyWith<$Res> get session;@override $UserDtoCopyWith<$Res> get user;
 
 }
 /// @nodoc
-class __$SessionModelCopyWithImpl<$Res>
-    implements _$SessionModelCopyWith<$Res> {
-  __$SessionModelCopyWithImpl(this._self, this._then);
+class __$SessionDtoCopyWithImpl<$Res>
+    implements _$SessionDtoCopyWith<$Res> {
+  __$SessionDtoCopyWithImpl(this._self, this._then);
 
-  final _SessionModel _self;
-  final $Res Function(_SessionModel) _then;
+  final _SessionDto _self;
+  final $Res Function(_SessionDto) _then;
 
-/// Create a copy of SessionModel
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? session = null,Object? user = null,}) {
-  return _then(_SessionModel(
+  return _then(_SessionDto(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as SessionData,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserModel,
+as SessionDataDto,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserDto,
   ));
 }
 
-/// Create a copy of SessionModel
+/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$SessionDataCopyWith<$Res> get session {
+$SessionDataDtoCopyWith<$Res> get session {
   
-  return $SessionDataCopyWith<$Res>(_self.session, (value) {
+  return $SessionDataDtoCopyWith<$Res>(_self.session, (value) {
     return _then(_self.copyWith(session: value));
   });
-}/// Create a copy of SessionModel
+}/// Create a copy of SessionDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserModelCopyWith<$Res> get user {
+$UserDtoCopyWith<$Res> get user {
   
-  return $UserModelCopyWith<$Res>(_self.user, (value) {
+  return $UserDtoCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
   });
 }

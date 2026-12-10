@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/features/auth/data/auth_repository.dart';
-import 'package:mobile/features/auth/data/models/session_model.dart';
-import 'package:mobile/features/auth/data/models/user_model.dart';
+import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:mobile/features/auth/domain/entities/auth_session.dart';
+import 'package:mobile/features/auth/domain/entities/user.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 
 /// The analytics identity lifecycle, the PostHog twin of
@@ -14,9 +15,8 @@ import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 /// state resets, so the next person to sign in on this device is never merged
 /// into the previous one. [AnalyticsIdentity.apply] is swapped for a recorder
 /// because `PosthogConstants` is compile-time disabled under `flutter test`.
-SessionModel _session(String userId) => SessionModel(
-  session: const SessionData(token: 'session-token'),
-  user: UserModel(id: userId, name: 'Test User', email: 'test@example.com'),
+AuthSession _session(String userId) => AuthSession(
+  user: User(id: userId, name: 'Test User', email: 'test@example.com'),
 );
 
 class _FakeAuthRepository implements AuthRepository {
@@ -24,19 +24,19 @@ class _FakeAuthRepository implements AuthRepository {
 
   /// What `getSession`, `signIn` and `signUp` return. `null` models both "no
   /// stored session" and "bad credentials".
-  SessionModel? session;
+  AuthSession? session;
 
   @override
-  Future<SessionModel?> getSession() async => session;
+  Future<AuthSession?> getSession() async => session;
 
   @override
-  Future<SessionModel?> signIn({
+  Future<AuthSession?> signIn({
     required String email,
     required String password,
   }) async => session;
 
   @override
-  Future<SessionModel?> signUp({
+  Future<AuthSession?> signUp({
     required String email,
     required String password,
     required String name,

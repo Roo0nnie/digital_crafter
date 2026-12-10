@@ -34,7 +34,7 @@ class TourEntry {
 
 /// Central registry that [TourItem] widgets register/unregister themselves with.
 ///
-/// HomeScreen reads [orderedKeys] and [tabForKey] at tour start time.
+/// HomeShell reads [orderedKeys] and [tabForKey] at tour start time.
 /// Developers just wrap any widget with [TourItem] — no manual list editing.
 class TourRegistry {
   TourRegistry._();

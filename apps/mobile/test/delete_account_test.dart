@@ -6,10 +6,12 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/constants/api_constants.dart';
-import 'package:mobile/features/auth/data/auth_repository.dart';
+import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/services/storage/secure_storage_service.dart';
 
-/// `AuthRepository.deleteAccount`: what it sends, how it reads a refusal, and
+/// `AuthRepositoryImpl.deleteAccount`: what it sends, how it reads a refusal, and
 /// what it leaves on the device afterwards.
 ///
 /// The device half is the part worth a real cookie jar on a real temp
@@ -116,7 +118,7 @@ void main() {
   }) {
     final adapter = _FakeAdapter(statusCode: statusCode, body: body);
     final dio = Dio()..httpClientAdapter = adapter;
-    return (repository: AuthRepository(dio, storage, jar), adapter: adapter);
+    return (repository: AuthRepositoryImpl(AuthRemoteDataSource(dio), storage, jar), adapter: adapter);
   }
 
   group('a successful delete', () {
@@ -173,7 +175,7 @@ void main() {
 
     test('keeps the session cookie when the host is unreachable', () async {
       final dio = Dio()..httpClientAdapter = _UnreachableAdapter();
-      final repository = AuthRepository(dio, storage, jar);
+      final repository = AuthRepositoryImpl(AuthRemoteDataSource(dio), storage, jar);
 
       await expectLater(
         repository.deleteAccount(password: 'correct-horse'),

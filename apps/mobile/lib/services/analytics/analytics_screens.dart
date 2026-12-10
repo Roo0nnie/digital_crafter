@@ -14,7 +14,7 @@ typedef AnalyticsScreenSink = void Function(String name);
 /// names the root route after the tab it always opens on ([nameFor]), and the
 /// bottom bar records each tab the user taps ([recordTabTaps]).
 abstract final class AnalyticsScreens {
-  /// One name per tab, in bottom-bar order. Keep in sync with HomeScreen.
+  /// One name per tab, in bottom-bar order. Keep in sync with HomeShell.
   static const tabs = ['/home', '/todos', '/profile', '/settings'];
 
   /// The observer's name for a route: the root route is the Home tab, and the

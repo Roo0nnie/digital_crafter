@@ -3,24 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:mobile/core/navigation/navigation_provider.dart';
-import 'package:mobile/core/widgets/tour_item.dart';
-import 'package:mobile/features/home/presentation/providers/tour_provider.dart';
-import 'package:mobile/features/home/presentation/widgets/dashboard_tab.dart';
-import 'package:mobile/features/profile/presentation/screens/profile_screen.dart';
+import 'package:mobile/core/tour/tour_item.dart';
+import 'package:mobile/core/tour/tour_provider.dart';
+import 'package:mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:mobile/features/account/presentation/screens/account_screen.dart';
 import 'package:mobile/features/todos/presentation/screens/todos_screen.dart';
-import 'package:mobile/features/home/presentation/widgets/settings_tab.dart';
+import 'package:mobile/features/settings/presentation/screens/settings_screen.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
-import 'package:mobile/services/storage/tour_storage_service.dart';
+import 'package:mobile/core/tour/tour_storage_service.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+class HomeShell extends ConsumerStatefulWidget {
+  const HomeShell({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   bool _checkedFirstRun = false;
   late final ShowcaseView _showcase;
   final _tabController = PersistentTabController(initialIndex: 0);
@@ -123,7 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return PersistentTabView(
       tabs: [
         PersistentTabConfig(
-          screen: const DashboardTab(),
+          screen: const DashboardScreen(),
           item: ItemConfig(
             icon: const Icon(Icons.home_outlined),
             title: 'Home',
@@ -141,7 +141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         PersistentTabConfig(
-          screen: const ProfileScreen(),
+          screen: const AccountScreen(),
           item: ItemConfig(
             icon: const Icon(Icons.person_outlined),
             title: 'Profile',
@@ -150,7 +150,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         PersistentTabConfig(
-          screen: const SettingsTab(),
+          screen: const SettingsScreen(),
           item: ItemConfig(
             icon: const Icon(Icons.settings_outlined),
             title: 'Settings',

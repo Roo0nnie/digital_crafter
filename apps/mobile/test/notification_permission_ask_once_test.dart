@@ -3,7 +3,7 @@ import 'package:awesome_notifications/awesome_notifications_platform_interface.d
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/features/home/presentation/widgets/notification_settings_tile.dart';
+import 'package:mobile/features/settings/presentation/widgets/notification_settings_tile.dart';
 import 'package:mobile/services/notifications/notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
