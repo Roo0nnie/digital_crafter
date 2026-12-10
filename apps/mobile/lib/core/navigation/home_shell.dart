@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
-import 'package:showcaseview/showcaseview.dart';
-import 'package:mobile/core/navigation/navigation_provider.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/core/tour/tour_provider.dart';
-import 'package:mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:mobile/features/account/presentation/screens/account_screen.dart';
-import 'package:mobile/features/todos/presentation/screens/todos_screen.dart';
-import 'package:mobile/features/settings/presentation/screens/settings_screen.dart';
+import 'package:mobile/core/tour/tour_storage_service.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
-import 'package:mobile/core/tour/tour_storage_service.dart';
+import 'package:showcaseview/showcaseview.dart';
 
+/// The signed-in frame: the bottom bar around the current tab.
+///
+/// The tabs are the branches of the `StatefulShellRoute` in `app_router.dart`;
+/// [navigationShell] shows the current one and switches between them. Each
+/// tab is a route (`/home`, `/todos`, ...), so a deep link or `context.go`
+/// can open any of them, and each keeps its own navigation stack.
 class HomeShell extends ConsumerStatefulWidget {
-  const HomeShell({super.key});
+  const HomeShell({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
 
   @override
   ConsumerState<HomeShell> createState() => _HomeShellState();
@@ -23,30 +26,27 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> {
   bool _checkedFirstRun = false;
   late final ShowcaseView _showcase;
-  final _tabController = PersistentTabController(initialIndex: 0);
 
-  /// Number of tabs in the bottom nav. Keep in sync with [_buildBody] and
-  /// [AnalyticsScreens.tabs].
-  static const _tabCount = 4;
+  /// Set while the tour switches tabs, so its jumps are not screen views.
+  bool _tourSwitching = false;
 
-  /// The slide between tabs. The tour waits for it before its first step.
-  static const _tabTransition = ScreenTransitionAnimation(
-    curve: Curves.ease,
-    duration: Duration(milliseconds: 200),
-  );
+  StatefulNavigationShell get _shell => widget.navigationShell;
 
   @override
   void initState() {
     super.initState();
+    // The tab the shell opened on (Home after sign-in, or whichever tab a
+    // link opened) is the first screen view.
+    AnalyticsScreens.recordTab(_shell.currentIndex);
+
     // The feature tour's controller. Registered for this screen's lifetime,
     // which is what the deprecated ShowCaseWidget wrapper did internally.
     _showcase = ShowcaseView.register(
       onStart: (index, key) {
         // Auto-navigate to the tab that owns the next showcase target.
         final tabIndex = TourRegistry.instance.tabForKey(key);
-        if (tabIndex != null && _tabController.index != tabIndex) {
-          _tabController.jumpToTab(tabIndex);
-          ref.read(navigationControllerProvider.notifier).setTab(tabIndex);
+        if (tabIndex != null && _shell.currentIndex != tabIndex) {
+          _goTab(tabIndex, byTour: true);
         }
       },
       onFinish: () {
@@ -59,30 +59,42 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   @override
+  void didUpdateWidget(HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Every tab change passes through here: a tap, a `context.go` to another
+    // tab, the back button. Only the tour's own jumps are not screen views.
+    final index = _shell.currentIndex;
+    if (index != oldWidget.navigationShell.currentIndex && !_tourSwitching) {
+      AnalyticsScreens.recordTab(index);
+    }
+  }
+
+  @override
   void dispose() {
     _showcase.unregister();
-    _tabController.dispose();
     super.dispose();
   }
 
-  /// Cycle through every tab so that each tab's [TourItem] widgets mount
-  /// and register with [TourRegistry], then return to tab 0 and start
-  /// the showcase.  Each jump is separated by a frame so the widget tree
-  /// has time to build.
+  void _goTab(int index, {bool byTour = false}) {
+    _tourSwitching = byTour;
+    // Tapping the tab you are on returns it to its first screen.
+    _shell.goBranch(index, initialLocation: index == _shell.currentIndex);
+    if (byTour) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _tourSwitching = false,
+      );
+    }
+  }
+
+  /// Visit every tab once so each tab's [TourItem] widgets build and register
+  /// with [TourRegistry] (a branch builds on its first visit), then return to
+  /// the first tab and start the showcase.
   Future<void> _ensureAllTabsMountedThenStart() async {
-    for (var i = 0; i < _tabCount; i++) {
-      _tabController.jumpToTab(i);
-      // Wait one frame so the tab's widget tree builds.
-      await Future<void>.delayed(Duration.zero);
+    for (var i = 0; i < AnalyticsScreens.tabs.length; i++) {
+      _goTab(i, byTour: true);
       await WidgetsBinding.instance.endOfFrame;
     }
-    // Return to first tab before the tour begins.
-    _tabController.jumpToTab(0);
-    ref.read(navigationControllerProvider.notifier).setTab(0);
-    // Wait out the tab slide: the first step measures its target's position
-    // when the tour starts, and mid-slide that position is still moving, so
-    // the highlight landed clipped beside the Home title.
-    await Future<void>.delayed(_tabTransition.duration);
+    _goTab(0, byTour: true);
     await WidgetsBinding.instance.endOfFrame;
 
     if (!mounted) return;
@@ -99,12 +111,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       }
     });
 
-    return _buildBody();
-  }
-
-  Widget _buildBody() {
-    final theme = Theme.of(context);
-
     // Auto-start the tour for first-time users, once.
     if (!_checkedFirstRun) {
       _checkedFirstRun = true;
@@ -114,77 +120,66 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         final hasCompleted = ref
             .read(tourStorageServiceProvider)
             .hasCompletedTour(userId);
-        if (!hasCompleted) {
-          _ensureAllTabsMountedThenStart();
-        }
+        if (!hasCompleted) _ensureAllTabsMountedThenStart();
       });
     }
 
-    return PersistentTabView(
-      tabs: [
-        PersistentTabConfig(
-          screen: const DashboardScreen(),
-          item: ItemConfig(
-            icon: const Icon(Icons.home_outlined),
-            title: 'Home',
-            activeForegroundColor: theme.colorScheme.primary,
-            inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        PersistentTabConfig(
-          screen: const TodosScreen(),
-          item: ItemConfig(
-            icon: const Icon(Icons.checklist_outlined),
-            title: 'Todos',
-            activeForegroundColor: theme.colorScheme.primary,
-            inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        PersistentTabConfig(
-          screen: const AccountScreen(),
-          item: ItemConfig(
-            icon: const Icon(Icons.person_outlined),
-            title: 'Profile',
-            activeForegroundColor: theme.colorScheme.primary,
-            inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        PersistentTabConfig(
-          screen: const SettingsScreen(),
-          item: ItemConfig(
-            icon: const Icon(Icons.settings_outlined),
-            title: 'Settings',
-            activeForegroundColor: theme.colorScheme.primary,
-            inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-      navBarBuilder: (navBarConfig) => TourItem(
-        tabIndex: null,
-        order: 999,
-        title: 'Navigation',
-        description: 'Switch between Home, Todos, and Settings tabs',
-        child: Style1BottomNavBar(
-          navBarConfig: AnalyticsScreens.recordTabTaps(navBarConfig),
-          navBarDecoration: NavBarDecoration(
-            color: theme.colorScheme.surface,
-            border: Border(
-              top: BorderSide(
-                color: theme.colorScheme.outlineVariant,
-                width: 0.5,
+    final theme = Theme.of(context);
+
+    // Back on another tab's first screen returns to Home before leaving the
+    // app. A tab's own stack pops first: its navigator handles back before
+    // this scope sees it.
+    return PopScope(
+      canPop: _shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goTab(0);
+      },
+      child: Scaffold(
+        body: _shell,
+        bottomNavigationBar: TourItem(
+          tabIndex: null,
+          order: 999,
+          title: 'Navigation',
+          description: 'Switch between Home, Todos, Profile and Settings',
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: theme.colorScheme.outlineVariant,
+                  width: 0.5,
+                ),
               ),
+            ),
+            child: NavigationBar(
+              selectedIndex: _shell.currentIndex,
+              onDestinationSelected: _goTab,
+              backgroundColor: theme.colorScheme.surface,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.checklist_outlined),
+                  selectedIcon: Icon(Icons.checklist),
+                  label: 'Todos',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outlined),
+                  selectedIcon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings),
+                  label: 'Settings',
+                ),
+              ],
             ),
           ),
         ),
       ),
-      controller: _tabController,
-      onTabChanged: (index) {
-        ref.read(navigationControllerProvider.notifier).setTab(index);
-      },
-      backgroundColor: theme.colorScheme.surface,
-      handleAndroidBackButtonPress: true,
-      stateManagement: true,
-      screenTransitionAnimation: _tabTransition,
     );
   }
 }

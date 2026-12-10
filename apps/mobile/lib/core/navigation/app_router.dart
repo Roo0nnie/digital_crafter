@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -8,6 +9,10 @@ import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:mobile/features/auth/presentation/screens/register_screen.dart';
 import 'package:mobile/core/navigation/home_shell.dart';
+import 'package:mobile/features/account/presentation/screens/account_screen.dart';
+import 'package:mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:mobile/features/settings/presentation/screens/settings_screen.dart';
+import 'package:mobile/features/todos/presentation/screens/todos_screen.dart';
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:mobile/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
@@ -23,10 +28,18 @@ class AppRoutes {
   static const onboarding = '/onboarding';
   static const login = '/login';
   static const register = '/register';
-  static const home = '/';
 
   /// Shown only until the launch's first session check answers.
   static const startup = '/startup';
+
+  // The four tabs, in bottom-bar order. Each is a branch of the shell route
+  // with its own navigator, so a tab keeps its stack when you leave it.
+  static const home = '/home';
+  static const todos = '/todos';
+  static const profile = '/profile';
+  static const settings = '/settings';
+
+  static const tabs = [home, todos, profile, settings];
 }
 
 /// Where the router sends [location], or `null` to stay.
@@ -102,17 +115,15 @@ GoRouter appRouter(Ref ref) {
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
-    debugLogDiagnostics: true,
+    // Diagnostics log every location, query string included. go_router logs
+    // through dart:developer in every build mode, so this stays debug-only.
+    debugLogDiagnostics: kDebugMode,
     refreshListenable: refreshNotifier,
     // Route names become navigation breadcrumbs, so a crash report shows the
     // screens the user passed through, and PostHog screen views. Each
     // observer exists only in a build with its own defines; with neither, the
     // list is empty and no observer is constructed at all.
-    observers: [
-      if (SentryConstants.isEnabled) SentryNavigatorObserver(),
-      if (PosthogConstants.isEnabled)
-        PosthogObserver(nameExtractor: AnalyticsScreens.nameFor),
-    ],
+    observers: _observers(),
     redirect: (context, state) {
       final authState = ref.read(authStateProvider);
       return appRedirect(
@@ -139,9 +150,16 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.register,
         builder: (context, state) => const RegisterScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeShell(),
+      GoRoute(path: '/', redirect: (context, state) => AppRoutes.home),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            HomeShell(navigationShell: navigationShell),
+        branches: [
+          _tab(AppRoutes.home, const DashboardScreen()),
+          _tab(AppRoutes.todos, const TodosScreen()),
+          _tab(AppRoutes.profile, const AccountScreen()),
+          _tab(AppRoutes.settings, const SettingsScreen()),
+        ],
       ),
     ],
     errorBuilder: (context, state) =>
@@ -155,3 +173,30 @@ GoRouter appRouter(Ref ref) {
 
   return router;
 }
+
+/// One bottom-bar tab: a shell branch whose root is [screen]. Add a tab's
+/// detail screens as `routes:` of its root route, so they open inside the
+/// tab and keep the bar.
+StatefulShellBranch _tab(
+  String path,
+  Widget screen, {
+  List<RouteBase> routes = const [],
+}) => StatefulShellBranch(
+  observers: _observers(),
+  routes: [
+    GoRoute(path: path, builder: (context, state) => screen, routes: routes),
+  ],
+);
+
+/// Route names become navigation breadcrumbs, so a crash report shows the
+/// screens the user passed through, and PostHog screen views. Each observer
+/// exists only in a build with its own config; with neither, the list is
+/// empty and no observer is constructed at all.
+///
+/// A new list per navigator: an observer can watch one navigator only, and
+/// every shell branch has its own.
+List<NavigatorObserver> _observers() => [
+  if (SentryConstants.isEnabled) SentryNavigatorObserver(),
+  if (PosthogConstants.isEnabled)
+    PosthogObserver(nameExtractor: AnalyticsScreens.nameFor),
+];

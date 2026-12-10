@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
-import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 
 /// Screen names for PostHog `$screen` events.
 ///
-/// The four tabs live inside one route (`/`), so the route observer alone
-/// would name every tab the same. Tab taps are recorded separately, and the
-/// root route is named after the tab it always opens on.
+/// Route observers name pushed pages; the tabs are recorded by the shell, so
+/// the observer skips their root pages and each screen is counted once.
 void main() {
   /// Every screen name handed to analytics, in order.
   final screens = <String>[];
@@ -20,27 +18,25 @@ void main() {
 
   tearDown(AnalyticsScreens.reset);
 
-  NavBarConfig config({required int selectedIndex, required List<int> taps}) =>
-      NavBarConfig(
-        selectedIndex: selectedIndex,
-        items: [
-          for (final title in ['Home', 'Todos', 'Profile', 'Settings'])
-            ItemConfig(icon: const Icon(Icons.circle), title: title),
-        ],
-        onItemSelected: taps.add,
-      );
-
-  test('the root route is named after the first tab', () {
-    expect(
-      AnalyticsScreens.nameFor(const RouteSettings(name: AppRoutes.home)),
-      '/home',
-    );
-  });
-
-  test('other routes keep their path', () {
+  test('routes outside the shell keep their path', () {
     expect(
       AnalyticsScreens.nameFor(const RouteSettings(name: AppRoutes.login)),
       AppRoutes.login,
+    );
+  });
+
+  test('tab roots are left to the shell', () {
+    for (final tab in AppRoutes.tabs) {
+      expect(AnalyticsScreens.nameFor(RouteSettings(name: tab)), isNull);
+    }
+  });
+
+  test('a detail screen inside a tab is named by its route', () {
+    expect(
+      AnalyticsScreens.nameFor(
+        const RouteSettings(name: '/profile/change-password'),
+      ),
+      '/profile/change-password',
     );
   });
 
@@ -53,31 +49,25 @@ void main() {
     );
   });
 
-  test('a tab tap records that tab and still switches tabs', () {
-    final taps = <int>[];
-    final wrapped = AnalyticsScreens.recordTabTaps(
-      config(selectedIndex: 0, taps: taps),
+  test('query parameters never reach a screen name', () {
+    // go_router passes them as route arguments, not in the name.
+    expect(
+      AnalyticsScreens.nameFor(
+        const RouteSettings(
+          name: '/reset-password',
+          arguments: {'token': 'secret'},
+        ),
+      ),
+      '/reset-password',
     );
-
-    wrapped.onItemSelected(3);
-
-    expect(screens, ['/settings']);
-    expect(taps, [3]);
   });
 
-  test('tapping the tab already shown records nothing', () {
-    final taps = <int>[];
-    final wrapped = AnalyticsScreens.recordTabTaps(
-      config(selectedIndex: 1, taps: taps),
-    );
-
-    wrapped.onItemSelected(1);
-
-    expect(screens, isEmpty);
-    expect(taps, [1]);
+  test('recordTab names the tab by its route', () {
+    AnalyticsScreens.recordTab(3);
+    expect(screens, [AppRoutes.settings]);
   });
 
-  test('one screen name per tab', () {
+  test('one screen name per tab, in bar order', () {
     expect(AnalyticsScreens.tabs, ['/home', '/todos', '/profile', '/settings']);
   });
 }
