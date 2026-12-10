@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'todo_model.dart';
+part of 'todo_dto.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,22 +13,22 @@ part of 'todo_model.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$TodoModel {
+mixin _$TodoDto {
 
  int get id; String get title; bool get completed; DateTime? get createdAt; DateTime? get updatedAt;
-/// Create a copy of TodoModel
+/// Create a copy of TodoDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$TodoModelCopyWith<TodoModel> get copyWith => _$TodoModelCopyWithImpl<TodoModel>(this as TodoModel, _$identity);
+$TodoDtoCopyWith<TodoDto> get copyWith => _$TodoDtoCopyWithImpl<TodoDto>(this as TodoDto, _$identity);
 
-  /// Serializes this TodoModel to a JSON map.
+  /// Serializes this TodoDto to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TodoModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TodoDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,15 +37,15 @@ int get hashCode => Object.hash(runtimeType,id,title,completed,createdAt,updated
 
 @override
 String toString() {
-  return 'TodoModel(id: $id, title: $title, completed: $completed, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'TodoDto(id: $id, title: $title, completed: $completed, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $TodoModelCopyWith<$Res>  {
-  factory $TodoModelCopyWith(TodoModel value, $Res Function(TodoModel) _then) = _$TodoModelCopyWithImpl;
+abstract mixin class $TodoDtoCopyWith<$Res>  {
+  factory $TodoDtoCopyWith(TodoDto value, $Res Function(TodoDto) _then) = _$TodoDtoCopyWithImpl;
 @useResult
 $Res call({
  int id, String title, bool completed, DateTime? createdAt, DateTime? updatedAt
@@ -56,14 +56,14 @@ $Res call({
 
 }
 /// @nodoc
-class _$TodoModelCopyWithImpl<$Res>
-    implements $TodoModelCopyWith<$Res> {
-  _$TodoModelCopyWithImpl(this._self, this._then);
+class _$TodoDtoCopyWithImpl<$Res>
+    implements $TodoDtoCopyWith<$Res> {
+  _$TodoDtoCopyWithImpl(this._self, this._then);
 
-  final TodoModel _self;
-  final $Res Function(TodoModel) _then;
+  final TodoDto _self;
+  final $Res Function(TodoDto) _then;
 
-/// Create a copy of TodoModel
+/// Create a copy of TodoDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? completed = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_self.copyWith(
@@ -79,8 +79,8 @@ as DateTime?,
 }
 
 
-/// Adds pattern-matching-related methods to [TodoModel].
-extension TodoModelPatterns on TodoModel {
+/// Adds pattern-matching-related methods to [TodoDto].
+extension TodoDtoPatterns on TodoDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -93,10 +93,10 @@ extension TodoModelPatterns on TodoModel {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TodoModel value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TodoDto value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _TodoModel() when $default != null:
+case _TodoDto() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -115,10 +115,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TodoModel value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TodoDto value)  $default,){
 final _that = this;
 switch (_that) {
-case _TodoModel():
+case _TodoDto():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -136,10 +136,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TodoModel value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TodoDto value)?  $default,){
 final _that = this;
 switch (_that) {
-case _TodoModel() when $default != null:
+case _TodoDto() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  bool completed,  DateTime? createdAt,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _TodoModel() when $default != null:
+case _TodoDto() when $default != null:
 return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
@@ -180,7 +180,7 @@ return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updat
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  bool completed,  DateTime? createdAt,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
-case _TodoModel():
+case _TodoDto():
 return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
@@ -200,7 +200,7 @@ return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updat
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  bool completed,  DateTime? createdAt,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
-case _TodoModel() when $default != null:
+case _TodoDto() when $default != null:
 return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updatedAt);case _:
   return null;
 
@@ -212,9 +212,9 @@ return $default(_that.id,_that.title,_that.completed,_that.createdAt,_that.updat
 /// @nodoc
 @JsonSerializable()
 
-class _TodoModel implements TodoModel {
-  const _TodoModel({required this.id, required this.title, this.completed = false, this.createdAt, this.updatedAt});
-  factory _TodoModel.fromJson(Map<String, dynamic> json) => _$TodoModelFromJson(json);
+class _TodoDto extends TodoDto {
+  const _TodoDto({required this.id, required this.title, this.completed = false, this.createdAt, this.updatedAt}): super._();
+  factory _TodoDto.fromJson(Map<String, dynamic> json) => _$TodoDtoFromJson(json);
 
 @override final  int id;
 @override final  String title;
@@ -222,20 +222,20 @@ class _TodoModel implements TodoModel {
 @override final  DateTime? createdAt;
 @override final  DateTime? updatedAt;
 
-/// Create a copy of TodoModel
+/// Create a copy of TodoDto
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$TodoModelCopyWith<_TodoModel> get copyWith => __$TodoModelCopyWithImpl<_TodoModel>(this, _$identity);
+_$TodoDtoCopyWith<_TodoDto> get copyWith => __$TodoDtoCopyWithImpl<_TodoDto>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$TodoModelToJson(this, );
+  return _$TodoDtoToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TodoModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TodoDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -244,15 +244,15 @@ int get hashCode => Object.hash(runtimeType,id,title,completed,createdAt,updated
 
 @override
 String toString() {
-  return 'TodoModel(id: $id, title: $title, completed: $completed, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'TodoDto(id: $id, title: $title, completed: $completed, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$TodoModelCopyWith<$Res> implements $TodoModelCopyWith<$Res> {
-  factory _$TodoModelCopyWith(_TodoModel value, $Res Function(_TodoModel) _then) = __$TodoModelCopyWithImpl;
+abstract mixin class _$TodoDtoCopyWith<$Res> implements $TodoDtoCopyWith<$Res> {
+  factory _$TodoDtoCopyWith(_TodoDto value, $Res Function(_TodoDto) _then) = __$TodoDtoCopyWithImpl;
 @override @useResult
 $Res call({
  int id, String title, bool completed, DateTime? createdAt, DateTime? updatedAt
@@ -263,17 +263,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$TodoModelCopyWithImpl<$Res>
-    implements _$TodoModelCopyWith<$Res> {
-  __$TodoModelCopyWithImpl(this._self, this._then);
+class __$TodoDtoCopyWithImpl<$Res>
+    implements _$TodoDtoCopyWith<$Res> {
+  __$TodoDtoCopyWithImpl(this._self, this._then);
 
-  final _TodoModel _self;
-  final $Res Function(_TodoModel) _then;
+  final _TodoDto _self;
+  final $Res Function(_TodoDto) _then;
 
-/// Create a copy of TodoModel
+/// Create a copy of TodoDto
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? completed = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
-  return _then(_TodoModel(
+  return _then(_TodoDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'todos_repository.dart';
+part of 'todos_repository_impl.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -49,4 +49,4 @@ final class TodosRepositoryProvider
   }
 }
 
-String _$todosRepositoryHash() => r'2ba487cc0ff9e4b2226fd13d1c0f421ef80e5836';
+String _$todosRepositoryHash() => r'21f96b6d34bba9001d16f24d6d624bcf31adc4e3';

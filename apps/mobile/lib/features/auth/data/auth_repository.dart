@@ -4,6 +4,8 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mobile/core/constants/api_constants.dart';
+import 'package:mobile/core/error/app_failure.dart';
+import 'package:mobile/core/error/failure_mapper.dart';
 import 'package:mobile/features/auth/data/models/session_model.dart';
 import 'package:mobile/services/api/api_client.dart';
 import 'package:mobile/services/storage/secure_storage_service.dart';
@@ -53,7 +55,19 @@ class AuthRepository {
     return null;
   }
 
+  /// POSTs to an auth endpoint, turning a transport or HTTP failure into an
+  /// [AppFailure] so callers never handle a `DioException`.
+  Future<Response<dynamic>> _post(String path, {Object? data}) async {
+    try {
+      return await _dio.post(path, data: data);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   /// Signs in with email and password.
+  ///
+  /// Throws an [AppFailure] when the server refuses or cannot be reached.
   ///
   /// Better Auth `/sign-in/email` returns:
   /// ```json
@@ -63,7 +77,7 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
-    final response = await _dio.post(
+    final response = await _post(
       ApiConstants.signIn,
       data: {'email': email, 'password': password},
     );
@@ -90,7 +104,7 @@ class AuthRepository {
     required String password,
     required String name,
   }) async {
-    final response = await _dio.post(
+    final response = await _post(
       ApiConstants.signUp,
       data: {'email': email, 'password': password, 'name': name},
     );
@@ -118,7 +132,7 @@ class AuthRepository {
   /// `finally` so a failed network sign-out still clears the device.
   Future<void> signOut() async {
     try {
-      await _dio.post(ApiConstants.signOut);
+      await _post(ApiConstants.signOut);
     } finally {
       await _cookieJar.deleteAll();
       await _storage.deleteSessionToken();

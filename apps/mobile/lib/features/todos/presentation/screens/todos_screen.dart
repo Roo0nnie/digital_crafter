@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/error/failure_message.dart';
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
 import 'package:mobile/core/widgets/tour_item.dart';
-import 'package:mobile/features/todos/data/models/todo_model.dart';
+import 'package:mobile/features/todos/domain/entities/todo.dart';
 import 'package:mobile/features/todos/presentation/providers/todos_provider.dart';
 import 'package:mobile/shared/widgets/task_tile.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
@@ -41,7 +42,7 @@ class TodosScreen extends ConsumerWidget {
                     size: 48,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.15),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.section),
                   Text(
                     'No tasks yet',
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -51,7 +52,7 @@ class TodosScreen extends ConsumerWidget {
                       height: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.label),
                   Text(
                     'Tap + to create one',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -85,30 +86,38 @@ class TodosScreen extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 48,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(height: 16),
-              Text('Failed to load todos', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Text(
-                error.toString(),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+          child: Padding(
+            padding: AppInsets.screenH,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: theme.colorScheme.error,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                onPressed: () => ref.invalidate(todosListProvider),
-                child: const Text('Retry'),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.group),
+                Text(
+                  'Failed to load todos',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.label),
+                // A fixed sentence per failure type. `error.toString()` used to
+                // be shown here, which put the request URL on screen.
+                Text(
+                  error.userMessage,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.group),
+                FilledButton.tonal(
+                  onPressed: () => ref.invalidate(todosListProvider),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -173,22 +182,47 @@ class TodosScreen extends ConsumerWidget {
       ),
     ).then((title) {
       if (title != null && title.isNotEmpty) {
-        ref.read(todosListProvider.notifier).createTodo(title: title);
-        toastification.show(
-          title: const Text('Todo created'),
-          type: ToastificationType.success,
-          autoCloseDuration: const Duration(seconds: 2),
-          style: ToastificationStyle.flat,
+        _runMutation(
+          () => ref.read(todosListProvider.notifier).createTodo(title: title),
+          success: 'Todo created',
         );
       }
     });
   }
 }
 
+/// Runs a todo mutation and reports the outcome.
+///
+/// The success toast waits for the server, and a failure shows its fixed
+/// [FailureMessage.userMessage] instead of escaping as an unhandled error.
+/// The provider has already rolled back any optimistic change by then.
+Future<void> _runMutation(
+  Future<void> Function() mutation, {
+  required String success,
+  ToastificationType successType = ToastificationType.success,
+}) async {
+  try {
+    await mutation();
+    toastification.show(
+      title: Text(success),
+      type: successType,
+      autoCloseDuration: const Duration(seconds: 2),
+      style: ToastificationStyle.flat,
+    );
+  } catch (error) {
+    toastification.show(
+      title: Text(error.userMessage),
+      type: ToastificationType.error,
+      autoCloseDuration: const Duration(seconds: 4),
+      style: ToastificationStyle.flat,
+    );
+  }
+}
+
 class _TodoItem extends ConsumerWidget {
   const _TodoItem({required this.todo});
 
-  final TodoModel todo;
+  final Todo todo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -196,17 +230,13 @@ class _TodoItem extends ConsumerWidget {
       tileKey: ValueKey(todo.id),
       title: todo.title,
       isCompleted: todo.completed,
-      onToggle: (_) {
-        ref.read(todosListProvider.notifier).toggleTodo(todo);
-        toastification.show(
-          title: Text(todo.completed ? 'Todo uncompleted' : 'Todo completed'),
-          type: todo.completed
-              ? ToastificationType.info
-              : ToastificationType.success,
-          autoCloseDuration: const Duration(seconds: 2),
-          style: ToastificationStyle.flat,
-        );
-      },
+      onToggle: (_) => _runMutation(
+        () => ref.read(todosListProvider.notifier).toggleTodo(todo),
+        success: todo.completed ? 'Todo uncompleted' : 'Todo completed',
+        successType: todo.completed
+            ? ToastificationType.info
+            : ToastificationType.success,
+      ),
       confirmDismiss: () async {
         return showDialog<bool>(
           context: context,
@@ -227,15 +257,11 @@ class _TodoItem extends ConsumerWidget {
           ),
         );
       },
-      onDismissed: () {
-        ref.read(todosListProvider.notifier).deleteTodo(todo.id);
-        toastification.show(
-          title: const Text('Todo deleted'),
-          type: ToastificationType.info,
-          autoCloseDuration: const Duration(seconds: 2),
-          style: ToastificationStyle.flat,
-        );
-      },
+      onDismissed: () => _runMutation(
+        () => ref.read(todosListProvider.notifier).deleteTodo(todo.id),
+        success: 'Todo deleted',
+        successType: ToastificationType.info,
+      ),
     );
   }
 }
