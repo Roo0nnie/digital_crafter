@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 
@@ -83,6 +84,52 @@ void main() {
     test('requires a value', () {
       expect(AuthValidation.password(''), isNotNull);
       expect(AuthValidation.password(null), isNotNull);
+    });
+  });
+
+  group('password and verification flows', () {
+    const unverified = ForbiddenFailure(code: 'EMAIL_NOT_VERIFIED');
+
+    test('an unverified sign-in is told so, not "incorrect password"', () {
+      expect(isEmailNotVerified(unverified), isTrue);
+      expect(authErrorMessage(unverified), contains('verify your email'));
+      expect(isEmailNotVerified(const ForbiddenFailure()), isFalse);
+      expect(
+        authErrorMessage(const ForbiddenFailure()),
+        'Incorrect email or password.',
+      );
+    });
+
+    test('any refused link reads as invalid or expired', () {
+      for (final failure in const <AppFailure>[
+        ValidationFailure(code: 'INVALID_TOKEN'),
+        UnauthorizedFailure(code: 'TOKEN_EXPIRED'),
+        NotFoundFailure(),
+      ]) {
+        expect(isInvalidLinkFailure(failure), isTrue);
+        expect(authLinkErrorMessage(failure), invalidLinkMessage);
+      }
+    });
+
+    test('a rate limit or outage is not an invalid link', () {
+      expect(isInvalidLinkFailure(const RateLimitedFailure()), isFalse);
+      expect(isInvalidLinkFailure(const NetworkFailure()), isFalse);
+      expect(isInvalidLinkFailure(const ServerFailure()), isFalse);
+    });
+
+    test('change password explains a wrong current password', () {
+      expect(
+        changePasswordErrorMessage(
+          const ValidationFailure(code: 'INVALID_PASSWORD'),
+        ),
+        'Your current password is incorrect.',
+      );
+      expect(
+        changePasswordErrorMessage(
+          const ValidationFailure(code: 'CREDENTIAL_ACCOUNT_NOT_FOUND'),
+        ),
+        contains('Google'),
+      );
     });
   });
 }

@@ -22,4 +22,18 @@ class AuthValidation {
     }
     return null;
   }
+
+  /// Inline error for an email field, or null when acceptable.
+  static String? email(String? value) {
+    if (value == null || value.trim().isEmpty) return 'Email is required';
+    if (!value.contains('@')) return 'Enter a valid email';
+    return null;
+  }
+
+  /// Inline error for a "confirm password" field, or null when it matches.
+  static String? confirmPassword(String? value, String password) {
+    if (value == null || value.isEmpty) return 'Please confirm your password';
+    if (value != password) return 'Passwords do not match';
+    return null;
+  }
 }

@@ -6,8 +6,12 @@ import 'package:mobile/core/constants/posthog_constants.dart';
 import 'package:mobile/core/constants/sentry_constants.dart';
 import 'package:mobile/core/widgets/startup_screen.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:mobile/features/auth/presentation/screens/register_screen.dart';
+import 'package:mobile/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:mobile/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:mobile/core/navigation/home_shell.dart';
 import 'package:mobile/features/account/presentation/screens/account_screen.dart';
 import 'package:mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -28,6 +32,16 @@ class AppRoutes {
   static const onboarding = '/onboarding';
   static const login = '/login';
   static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+
+  // Opened from emailed links. The paths match the web app's pages, so the
+  // same URL opens the app when it is installed and the website when not.
+  static const resetPassword = '/reset-password';
+  static const verifyEmail = '/verify-email';
+
+  /// The paths app links may open: keep in step with the Android intent
+  /// filter, the iOS associated domain and the web's `.well-known` files.
+  static const linkPaths = [resetPassword, verifyEmail];
 
   /// Shown only until the launch's first session check answers.
   static const startup = '/startup';
@@ -40,6 +54,8 @@ class AppRoutes {
   static const settings = '/settings';
 
   static const tabs = [home, todos, profile, settings];
+
+  static const changePassword = '/profile/change-password';
 }
 
 /// Where the router sends [location], or `null` to stay.
@@ -58,7 +74,13 @@ String? appRedirect({
   final isOnOnboarding = location == AppRoutes.onboarding;
   final isOnStartup = location == AppRoutes.startup;
   final isOnAuthRoute =
-      location == AppRoutes.login || location == AppRoutes.register;
+      location == AppRoutes.login ||
+      location == AppRoutes.register ||
+      location == AppRoutes.forgotPassword;
+
+  // 0. An emailed link works in any state: it needs no session, and sending
+  //    it through onboarding or the startup wait would lose its token.
+  if (AppRoutes.linkPaths.contains(location)) return null;
 
   // 1. Not done with onboarding → force onboarding. It needs no session.
   if (!onboardingDone) {
@@ -150,6 +172,22 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.register,
         builder: (context, state) => const RegisterScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) =>
+            ResetPasswordScreen(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) => VerifyEmailScreen(
+          token: state.uri.queryParameters['token'],
+          email: state.extra is String ? state.extra! as String : null,
+        ),
+      ),
       GoRoute(path: '/', redirect: (context, state) => AppRoutes.home),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -157,7 +195,17 @@ GoRouter appRouter(Ref ref) {
         branches: [
           _tab(AppRoutes.home, const DashboardScreen()),
           _tab(AppRoutes.todos, const TodosScreen()),
-          _tab(AppRoutes.profile, const AccountScreen()),
+          _tab(
+            AppRoutes.profile,
+            const AccountScreen(),
+            routes: [
+              GoRoute(
+                path: 'change-password',
+                name: AppRoutes.changePassword,
+                builder: (context, state) => const ChangePasswordScreen(),
+              ),
+            ],
+          ),
           _tab(AppRoutes.settings, const SettingsScreen()),
         ],
       ),
@@ -175,8 +223,8 @@ GoRouter appRouter(Ref ref) {
 }
 
 /// One bottom-bar tab: a shell branch whose root is [screen]. Add a tab's
-/// detail screens as `routes:` of its root route, so they open inside the
-/// tab and keep the bar.
+/// detail screens as [routes], so they open inside the tab and keep the bar.
+/// Give each a `name:` of its full path: that is its analytics screen name.
 StatefulShellBranch _tab(
   String path,
   Widget screen, {

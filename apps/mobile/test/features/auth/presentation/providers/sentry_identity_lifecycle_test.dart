@@ -8,6 +8,8 @@ import 'package:mobile/features/auth/domain/entities/auth_session.dart';
 import 'package:mobile/features/auth/domain/entities/user.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 
+import '../../../../helpers/fake_auth_repository.dart';
+
 /// The crash-reporting identity lifecycle.
 ///
 /// The companion to `cookie_jar_purge_test.dart`: that one proves sign-out
@@ -23,54 +25,6 @@ AuthSession _session(String userId) => AuthSession(
   user: User(id: userId, name: 'Test User', email: 'test@example.com'),
 );
 
-class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository({this.session});
-
-  /// What `getSession`, `signIn` and `signUp` return. `null` models both "no
-  /// stored session" and "bad credentials".
-  AuthSession? session;
-
-  /// When set, `signOut` throws it — the backend-unreachable path.
-  Object? signOutError;
-
-  int signOutCalls = 0;
-
-  @override
-  Future<AuthSession?> getSession() async => session;
-
-  @override
-  Future<AuthSession?> signIn({
-    required String email,
-    required String password,
-  }) async => session;
-
-  @override
-  Future<AuthSession?> signUp({
-    required String email,
-    required String password,
-    required String name,
-  }) async => session;
-
-  @override
-  Future<void> signOut() async {
-    signOutCalls++;
-    final error = signOutError;
-    if (error != null) throw error;
-  }
-
-  /// When set, `deleteAccount` throws it — the refused-delete path.
-  Object? deleteAccountError;
-
-  int deleteAccountCalls = 0;
-
-  @override
-  Future<void> deleteAccount({required String password}) async {
-    deleteAccountCalls++;
-    final error = deleteAccountError;
-    if (error != null) throw error;
-  }
-}
-
 void main() {
   /// Every id handed to the crash reporter, in order. `null` is a clear.
   final applied = <String?>[];
@@ -82,16 +36,14 @@ void main() {
 
   tearDown(CrashReportingIdentity.reset);
 
-  ProviderContainer containerFor(_FakeAuthRepository repository) =>
+  ProviderContainer containerFor(FakeAuthRepository repository) =>
       ProviderContainer.test(
         overrides: [authRepositoryProvider.overrideWithValue(repository)],
       );
 
   group('authenticated states attach the user id', () {
     test('a restored session identifies the user on launch', () async {
-      final repository = _FakeAuthRepository(
-        session: _session('user-restored'),
-      );
+      final repository = FakeAuthRepository(session: _session('user-restored'));
       final container = containerFor(repository);
 
       await container.read(authStateProvider.future);
@@ -102,7 +54,7 @@ void main() {
     });
 
     test('sign-up identifies the user, same as sign-in', () async {
-      final repository = _FakeAuthRepository();
+      final repository = FakeAuthRepository();
       final container = containerFor(repository);
       await container.read(authStateProvider.future);
       applied.clear();
@@ -120,7 +72,7 @@ void main() {
     });
 
     test('sign-in identifies the user', () async {
-      final repository = _FakeAuthRepository();
+      final repository = FakeAuthRepository();
       final container = containerFor(repository);
       await container.read(authStateProvider.future);
       applied.clear();
@@ -134,7 +86,7 @@ void main() {
     });
 
     test('no stored session leaves nobody identified', () async {
-      final container = containerFor(_FakeAuthRepository());
+      final container = containerFor(FakeAuthRepository());
 
       await container.read(authStateProvider.future);
 
@@ -144,7 +96,7 @@ void main() {
 
   group('unauthenticated states clear the user', () {
     test('sign-out clears the identity', () async {
-      final repository = _FakeAuthRepository(session: _session('user-1'));
+      final repository = FakeAuthRepository(session: _session('user-1'));
       final container = containerFor(repository);
       await container.read(authStateProvider.future);
       applied.clear();
@@ -157,7 +109,7 @@ void main() {
     test(
       'sign-out clears the identity even when the backend call throws',
       () async {
-        final repository = _FakeAuthRepository(session: _session('user-1'));
+        final repository = FakeAuthRepository(session: _session('user-1'));
         repository.signOutError = StateError('backend unreachable');
         final container = containerFor(repository);
         await container.read(authStateProvider.future);
@@ -178,7 +130,7 @@ void main() {
     test(
       'a rejected sign-in does not leave the previous user attached',
       () async {
-        final repository = _FakeAuthRepository(session: _session('user-1'));
+        final repository = FakeAuthRepository(session: _session('user-1'));
         final container = containerFor(repository);
         await container.read(authStateProvider.future);
         applied.clear();
@@ -193,7 +145,7 @@ void main() {
     );
 
     test('account deletion clears the identity', () async {
-      final repository = _FakeAuthRepository(session: _session('user-1'));
+      final repository = FakeAuthRepository(session: _session('user-1'));
       final container = containerFor(repository);
       await container.read(authStateProvider.future);
       applied.clear();
@@ -209,7 +161,7 @@ void main() {
     test(
       'a refused deletion leaves the user attached, because they are still signed in',
       () async {
-        final repository = _FakeAuthRepository(session: _session('user-1'));
+        final repository = FakeAuthRepository(session: _session('user-1'));
         repository.deleteAccountError = const DeleteAccountException(
           DeleteAccountFailure.invalidPassword,
         );

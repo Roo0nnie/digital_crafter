@@ -14,10 +14,39 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// The new session, or `null` when the account was created but the server
+  /// requires the email address to be verified before signing in.
   Future<AuthSession?> signUp({
     required String email,
     required String password,
     required String name,
+  });
+
+  /// Asks for a password-reset email. Resolves the same whether or not the
+  /// address has an account, so the result never reveals one. Throws only a
+  /// failure the user can act on: rate limited, or no connection.
+  Future<void> requestPasswordReset({required String email});
+
+  /// Sets a new password with the token from a reset link. A 4xx failure
+  /// means the link is invalid, expired or already used.
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  });
+
+  /// Confirms the email address with the token from a verification link. A
+  /// 4xx failure means the link is invalid, expired or already used.
+  Future<void> verifyEmail({required String token});
+
+  /// Sends a new verification email. Like [requestPasswordReset], resolves
+  /// the same whether or not the address exists or is already verified;
+  /// throws when rate limited, offline, or the server cannot send mail.
+  Future<void> resendVerificationEmail({required String email});
+
+  /// Changes the signed-in user's password and signs out every other device.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
   });
 
   /// Signs out and clears every stored credential on the device, even when

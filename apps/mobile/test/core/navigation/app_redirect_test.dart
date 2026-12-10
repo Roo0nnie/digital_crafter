@@ -79,4 +79,28 @@ void main() {
       expect(redirect(AppRoutes.home, authenticated: true), isNull);
     });
   });
+
+  group('emailed links', () {
+    test('open in every state, so their token is never lost', () {
+      for (final link in AppRoutes.linkPaths) {
+        expect(redirect(link, onboardingDone: false), isNull, reason: link);
+        expect(redirect(link, sessionChecked: false), isNull, reason: link);
+        expect(redirect(link), isNull, reason: link);
+        expect(redirect(link, authenticated: true), isNull, reason: link);
+      }
+    });
+
+    test('forgot password is a signed-out route', () {
+      expect(redirect(AppRoutes.forgotPassword), isNull);
+      expect(
+        redirect(AppRoutes.forgotPassword, authenticated: true),
+        AppRoutes.home,
+      );
+    });
+
+    test('a tab detail screen needs a session', () {
+      expect(redirect(AppRoutes.changePassword), AppRoutes.login);
+      expect(redirect(AppRoutes.changePassword, authenticated: true), isNull);
+    });
+  });
 }

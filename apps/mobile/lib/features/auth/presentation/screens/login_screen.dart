@@ -43,7 +43,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
 
     final authState = ref.read(authStateProvider);
-    if (authState.hasError) {
+    if (authState.hasError && isEmailNotVerified(authState.error)) {
+      await _offerVerification();
+    } else if (authState.hasError) {
       if (!context.mounted) return;
 
       // Show a fixed, mapped string. Never `toString()`, and never
@@ -80,6 +82,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         );
+    }
+  }
+
+  /// The password was right but the address is unverified: offer to send
+  /// the link again instead of a generic failure.
+  Future<void> _offerVerification() async {
+    final resend = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Verify your email'),
+        content: Text(authErrorMessage(ref.read(authStateProvider).error)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Resend link'),
+          ),
+        ],
+      ),
+    );
+    if (resend == true && mounted) {
+      // The address goes as route extra, not in the URL, so it stays out of
+      // router logs and analytics.
+      context.push(AppRoutes.verifyEmail, extra: _emailController.text.trim());
     }
   }
 
@@ -174,7 +203,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     onFieldSubmitted: (_) => _handleSignIn(),
                   ),
-                  const SizedBox(height: AppSpacing.s32),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AppTextButton(
+                      onPressed: () => context.push(AppRoutes.forgotPassword),
+                      child: const Text('Forgot password?'),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
                   AppButton(
                     onPressed: isLoading ? null : _handleSignIn,
                     isLoading: isLoading,

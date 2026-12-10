@@ -48,6 +48,11 @@ void main() {
         ApiConstants.signOut,
         ApiConstants.getSession,
         ApiConstants.deleteAccount,
+        ApiConstants.requestPasswordReset,
+        ApiConstants.resetPassword,
+        ApiConstants.verifyEmail,
+        ApiConstants.sendVerificationEmail,
+        ApiConstants.changePassword,
       ]) {
         expect(url, startsWith(ApiConstants.versionedUrl));
       }

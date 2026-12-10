@@ -80,6 +80,17 @@ class ApiConstants {
   // existing is a server-side decision, not a client one.
   static String get deleteAccount => '$versionedUrl/auth/delete-user';
 
+  // Password reset and email verification. The emails link to the web app
+  // (`/reset-password?token=`, `/verify-email?token=`); with app links set up
+  // those open this app instead (see config/README.md).
+  static String get requestPasswordReset =>
+      '$versionedUrl/auth/request-password-reset';
+  static String get resetPassword => '$versionedUrl/auth/reset-password';
+  static String get verifyEmail => '$versionedUrl/auth/verify-email';
+  static String get sendVerificationEmail =>
+      '$versionedUrl/auth/send-verification-email';
+  static String get changePassword => '$versionedUrl/auth/change-password';
+
   // Feature endpoints live in each feature's remote data source, built from
   // [versionedUrl], so removing a feature removes its endpoints.
 }

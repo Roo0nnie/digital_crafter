@@ -62,6 +62,9 @@ class AuthRemoteDataSource {
     if (response.statusCode != 200 || body is! Map<String, dynamic>) {
       return null;
     }
+    // Sign-up on a server that requires email verification creates the
+    // account but no session: `{ "token": null, "user": { ... } }`.
+    if (body['token'] == null && body['session'] == null) return null;
     try {
       return SessionDto.fromAuthResponse(body);
     } catch (e) {
@@ -108,6 +111,76 @@ class AuthRemoteDataSource {
   /// `POST /sign-out`.
   Future<void> signOut() async {
     await _send(() => _dio.post(ApiConstants.signOut));
+  }
+
+  /// `POST /request-password-reset`. Better Auth answers the same whether or
+  /// not the address has an account.
+  Future<void> requestPasswordReset({required String email}) async {
+    await _send(
+      () => _dio.post(
+        ApiConstants.requestPasswordReset,
+        data: {'email': email, 'redirectTo': '/reset-password'},
+      ),
+    );
+  }
+
+  /// `POST /reset-password` with the token from the emailed link.
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await _send(
+      () => _dio.post(
+        ApiConstants.resetPassword,
+        data: {'token': token, 'newPassword': newPassword},
+      ),
+    );
+  }
+
+  /// `GET /verify-email?token=` with the token from the emailed link.
+  Future<void> verifyEmail({required String token}) async {
+    await _send(
+      () => _dio.get(
+        ApiConstants.verifyEmail,
+        queryParameters: {'token': token},
+      ),
+    );
+  }
+
+  /// `POST /send-verification-email`.
+  Future<void> sendVerificationEmail({required String email}) async {
+    await _send(
+      () => _dio.post(
+        ApiConstants.sendVerificationEmail,
+        data: {'email': email},
+      ),
+    );
+  }
+
+  /// `POST /change-password`. With `revokeOtherSessions` the server rotates
+  /// the session and returns the new token, which the repository stores.
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await _send(
+      () => _dio.post(
+        ApiConstants.changePassword,
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+          'revokeOtherSessions': true,
+        },
+      ),
+    );
+    _logDebug(
+      'changePassword status=${response.statusCode} '
+      'type=${response.data.runtimeType}',
+    );
+    final body = response.data;
+    return body is Map<String, dynamic> && body['token'] is String
+        ? body['token'] as String
+        : null;
   }
 
   /// `POST /delete-user`. The whole exchange is one request: Better Auth is

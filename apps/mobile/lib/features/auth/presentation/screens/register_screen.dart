@@ -6,6 +6,7 @@ import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart'
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
@@ -65,6 +66,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
           ),
         );
+    } else if (authState.hasValue && authState.value == null) {
+      // Account created, but the server wants the address verified before
+      // the first sign-in.
+      if (!context.mounted) return;
+      context.go(AppRoutes.verifyEmail, extra: _emailController.text.trim());
     } else if (authState.hasValue && authState.value != null) {
       // Sign up succeeded – go_router redirect will handle navigation.
       if (!context.mounted) return;

@@ -147,6 +147,18 @@ class AuthState extends _$AuthState {
     }
   }
 
+  /// Re-reads the session after the user changed on the server (an email
+  /// just verified), without passing through loading: the router reads
+  /// loading as signed out and would bounce through /login.
+  ///
+  /// Only a session that comes back replaces the current state, so a failed
+  /// check cannot sign anyone out.
+  Future<void> refreshSession() async {
+    if (state.value == null) return;
+    final session = await ref.read(authRepositoryProvider).getSession();
+    if (session != null) state = AsyncData(session);
+  }
+
   /// Deletes the account, then drops this device to signed out.
   ///
   /// Three differences from [signOut], all of them deliberate:

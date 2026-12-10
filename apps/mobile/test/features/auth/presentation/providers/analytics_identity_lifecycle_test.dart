@@ -8,6 +8,8 @@ import 'package:mobile/features/auth/domain/entities/auth_session.dart';
 import 'package:mobile/features/auth/domain/entities/user.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 
+import '../../../../helpers/fake_auth_repository.dart';
+
 /// The analytics identity lifecycle, the PostHog twin of
 /// `sentry_identity_lifecycle_test.dart`.
 ///
@@ -18,42 +20,6 @@ import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 AuthSession _session(String userId) => AuthSession(
   user: User(id: userId, name: 'Test User', email: 'test@example.com'),
 );
-
-class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository({this.session});
-
-  /// What `getSession`, `signIn` and `signUp` return. `null` models both "no
-  /// stored session" and "bad credentials".
-  AuthSession? session;
-
-  @override
-  Future<AuthSession?> getSession() async => session;
-
-  @override
-  Future<AuthSession?> signIn({
-    required String email,
-    required String password,
-  }) async => session;
-
-  @override
-  Future<AuthSession?> signUp({
-    required String email,
-    required String password,
-    required String name,
-  }) async => session;
-
-  @override
-  Future<void> signOut() async {}
-
-  /// When set, `deleteAccount` throws it — the refused-delete path.
-  Object? deleteAccountError;
-
-  @override
-  Future<void> deleteAccount({required String password}) async {
-    final error = deleteAccountError;
-    if (error != null) throw error;
-  }
-}
 
 void main() {
   /// Every id handed to analytics, in order. `null` is a reset.
@@ -74,7 +40,7 @@ void main() {
     CrashReportingIdentity.reset();
   });
 
-  ProviderContainer containerFor(_FakeAuthRepository repository) =>
+  ProviderContainer containerFor(FakeAuthRepository repository) =>
       ProviderContainer.test(
         overrides: [authRepositoryProvider.overrideWithValue(repository)],
       );
@@ -84,9 +50,7 @@ void main() {
       .signIn(email: 'test@example.com', password: 'password123');
 
   test('restore identifies', () async {
-    final container = containerFor(
-      _FakeAuthRepository(session: _session('u1')),
-    );
+    final container = containerFor(FakeAuthRepository(session: _session('u1')));
 
     await container.read(authStateProvider.future);
 
@@ -94,7 +58,7 @@ void main() {
   });
 
   test('sign-in identifies', () async {
-    final repository = _FakeAuthRepository();
+    final repository = FakeAuthRepository();
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
     analytics.clear();
@@ -106,7 +70,7 @@ void main() {
   });
 
   test('sign-out resets', () async {
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
 
@@ -120,7 +84,7 @@ void main() {
     // signed out, so it redirects to /login on the first change sign-out
     // makes, and the PostHog observer captures that screen. If the reset came
     // after that change, the /login view would be recorded under the old user.
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
 
@@ -136,7 +100,7 @@ void main() {
   });
 
   test('failed sign-in after sign-out resets', () async {
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
     await container.read(authStateProvider.notifier).signOut();
@@ -149,7 +113,7 @@ void main() {
   });
 
   test('crash identity still applied', () async {
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
     await container.read(authStateProvider.notifier).signOut();
@@ -163,7 +127,7 @@ void main() {
     // this device would be merged into the person whose account was just
     // deleted — the same hazard sign-out guards against, with no account left
     // to disentangle it from.
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     final container = containerFor(repository);
     await container.read(authStateProvider.future);
     analytics.clear();
@@ -176,7 +140,7 @@ void main() {
   });
 
   test('a refused deletion does not reset', () async {
-    final repository = _FakeAuthRepository(session: _session('u1'));
+    final repository = FakeAuthRepository(session: _session('u1'));
     repository.deleteAccountError = const DeleteAccountException(
       DeleteAccountFailure.invalidPassword,
     );

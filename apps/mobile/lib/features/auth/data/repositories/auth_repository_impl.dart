@@ -90,6 +90,61 @@ class AuthRepositoryImpl implements AuthRepository {
     await _clearDevice();
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _remote.requestPasswordReset(email: email);
+    } on AppFailure catch (failure) {
+      // Anti-enumeration, as on the web: only failures that say nothing about
+      // the address reach the user. The server already swallows its own mail
+      // errors for this route.
+      if (_isActionable(failure)) rethrow;
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => _remote.resetPassword(token: token, newPassword: newPassword);
+
+  @override
+  Future<void> verifyEmail({required String token}) =>
+      _remote.verifyEmail(token: token);
+
+  @override
+  Future<void> resendVerificationEmail({required String email}) async {
+    try {
+      await _remote.sendVerificationEmail(email: email);
+    } on AppFailure catch (failure) {
+      // Same rule as the reset request, plus a server error: a user waiting
+      // on an email that cannot be sent should hear about it. The web client
+      // makes the same exception.
+      if (_isActionable(failure) || failure is ServerFailure) rethrow;
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final token = await _remote.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    // Revoking the other sessions rotates this one too. The cookie jar has
+    // the new cookie already; keep the stored token in step with it.
+    if (token != null) await _storage.setSessionToken(token);
+  }
+
+  /// Failures that reveal nothing about an account: the request was refused
+  /// for its rate, or never reached the server.
+  static bool _isActionable(AppFailure failure) =>
+      failure is RateLimitedFailure ||
+      failure is NetworkFailure ||
+      failure is TimeoutFailure;
+
   Future<void> _clearDevice() async {
     await _cookieJar.deleteAll();
     await _storage.deleteSessionToken();

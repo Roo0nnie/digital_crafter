@@ -1,6 +1,8 @@
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/account/presentation/widgets/delete_account_tile.dart';
@@ -165,6 +167,27 @@ class AccountScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.s16),
+
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(title: 'Security'),
+              SettingsGroup(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.password_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: const Text('Change password'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(AppRoutes.changePassword),
+                  ),
+                ],
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.s16),
 
