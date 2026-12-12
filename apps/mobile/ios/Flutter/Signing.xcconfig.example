@@ -1,0 +1,18 @@
+// iOS code signing. Copy to Signing.xcconfig (gitignored) beside this file.
+//
+// Debug.xcconfig and Release.xcconfig include it last, so these settings win
+// over everything but project.pbxproj target settings, which must stay free
+// of signing (test/platform/app_identity_test.dart checks).
+
+// Local development: your team id (Xcode > Settings > Accounts, or the
+// Apple Developer membership page). Xcode then manages profiles itself.
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_STYLE = Automatic
+
+// CI release builds write their own file instead, with manual signing:
+//   DEVELOPMENT_TEAM = <team id>
+//   CODE_SIGN_STYLE = Manual
+//   CODE_SIGN_IDENTITY = Apple Distribution
+//   CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+//   PROVISIONING_PROFILE_SPECIFIER = <profile name>
+// See RELEASING.md.

@@ -66,3 +66,4 @@ config/prod.json
 
 # Written by the Runner scheme pre-action from DART_DEFINES
 ios/Flutter/DartDefines.xcconfig
+ios/Flutter/Signing.xcconfig

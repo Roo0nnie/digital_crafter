@@ -12,3 +12,7 @@ APP_ID_SUFFIX=
 DEEP_LINK_HOST=
 CODE_SIGN_ENTITLEMENTS=
 #include? "DartDefines.xcconfig"
+// Code signing: team, and in CI the distribution profile. Gitignored; see
+// Signing.xcconfig.example. Set the team there, not in Xcode's Signing tab,
+// which writes it into project.pbxproj (test/platform rejects that).
+#include? "Signing.xcconfig"

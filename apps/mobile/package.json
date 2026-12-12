@@ -5,9 +5,9 @@
 	"private": true,
 	"license": "UNLICENSED",
 	"scripts": {
-		"build:android": "flutter build appbundle --release --dart-define-from-file=config/prod.json",
-		"build:ios": "flutter build ipa --release --dart-define-from-file=config/prod.json",
-		"build:all": "flutter build appbundle --release --dart-define-from-file=config/prod.json && flutter build ipa --release --dart-define-from-file=config/prod.json",
+		"build:android": "node ./scripts/build-release.mjs --platform android --env prod",
+		"build:ios": "node ./scripts/build-release.mjs --platform ios --env prod",
+		"build:all": "pnpm run build:android && pnpm run build:ios",
 		"dev:mobile": "flutter run --dart-define-from-file=config/dev.json",
 		"test": "node ./scripts/flutter-test.mjs",
 		"test:cov": "node ./scripts/flutter-test.mjs",

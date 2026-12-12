@@ -18,7 +18,11 @@ local backend, installed under the base app id.
 | `staging.example.json` | yes | Copy to `staging.json` (gitignored) and fill in |
 | `prod.example.json` | yes | Copy to `prod.json` (gitignored) and fill in |
 
-CI writes `staging.json` / `prod.json` from its secrets before building.
+The release workflow writes `staging.json` / `prod.json` from the
+`MOBILE_CONFIG_JSON` secret of the `mobile-staging` / `mobile-prod` GitHub
+environment, and `scripts/build-release.mjs` checks the file
+(`test/core/config/release_config_test.dart`) before building. See
+[RELEASING.md](../RELEASING.md).
 
 ## Keys
 

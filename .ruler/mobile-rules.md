@@ -234,6 +234,19 @@ go_router, configured in `core/navigation/app_router.dart`.
   Pass it as `extra`. Locations reach logs, and query parameters reach Sentry
   breadcrumbs (scrubbed by `breadcrumb_scrub.dart`, but do not rely on it).
 
+## Releases
+
+See `apps/mobile/RELEASING.md`.
+
+- Store builds go through `scripts/build-release.mjs`, never a bare
+  `flutter build appbundle|ipa`: it validates the config and stamps the
+  Sentry release.
+- The version lives in `pubspec.yaml`. Bumping it means bumping the
+  defaults in `sentry_constants.dart` too (a test checks).
+- iOS signing goes in `ios/Flutter/Signing.xcconfig`, never in
+  `project.pbxproj` (a test checks). Never commit keystores, `.p12` files,
+  profiles or `key.properties`.
+
 ## Feature Module Pattern
 
 The template's standard. Every feature has the same shape, so any developer

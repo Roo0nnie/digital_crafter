@@ -73,9 +73,13 @@ flutter run                                          # dev debug, local backend,
 flutter run --dart-define-from-file=config/dev.json  # dev: installs as <id>.dev, "<name> Dev"
 
 cp config/prod.example.json config/prod.json         # fill in; gitignored
-flutter build appbundle --release --dart-define-from-file=config/prod.json
-flutter build ipa --release --dart-define-from-file=config/prod.json
+node scripts/build-release.mjs --platform android --env prod   # or: pnpm build:android
+node scripts/build-release.mjs --platform ios --env prod
 ```
+
+Store builds go through `scripts/build-release.mjs`, which checks the config
+and passes the pubspec version to Sentry. CI builds them from a
+`mobile-vX.Y.Z` tag: see [RELEASING.md](RELEASING.md).
 
 The same file sets the API URL, Sentry and PostHog, and the app id suffix
 and launcher name, on Android and iOS, so dev, staging and prod install side

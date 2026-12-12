@@ -68,6 +68,44 @@ void main() {
     );
   });
 
+  // CI release builds sign by writing ios/Flutter/Signing.xcconfig. A target
+  // setting in project.pbxproj outranks every xcconfig, so a team or profile
+  // picked in Xcode's Signing tab would silently override CI's.
+  test('iOS signing comes from Signing.xcconfig, not the project', () {
+    for (final config in ['Debug', 'Release']) {
+      final xcconfig = read('ios/Flutter/$config.xcconfig');
+      expect(
+        xcconfig.trimRight(),
+        endsWith('#include? "Signing.xcconfig"'),
+        reason: '$config: the signing include must come last',
+      );
+    }
+    expect(read('.gitignore'), contains('ios/Flutter/Signing.xcconfig'));
+    expect(File('ios/Flutter/Signing.xcconfig.example').existsSync(), isTrue);
+
+    // Flutter's project-level default (Debug, Release, Profile) ranks below
+    // the target's xcconfig, so Signing.xcconfig still overrides it.
+    const projectDefault =
+        '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";';
+    final full = read('ios/Runner.xcodeproj/project.pbxproj');
+    expect(projectDefault.allMatches(full), hasLength(3));
+    final pbxproj = full.replaceAll(projectDefault, '');
+    for (final setting in [
+      'DEVELOPMENT_TEAM',
+      'CODE_SIGN_IDENTITY',
+      'PROVISIONING_PROFILE',
+    ]) {
+      expect(
+        pbxproj,
+        isNot(contains(setting)),
+        reason: 'set $setting in ios/Flutter/Signing.xcconfig instead',
+      );
+    }
+    // Only the RunnerTests target (Debug, Release, Profile) sets a style;
+    // it is never archived.
+    expect('CODE_SIGN_STYLE = '.allMatches(pbxproj), hasLength(3));
+  });
+
   test('the Dart product name matches the native base name', () {
     expect(
       read('lib/core/constants/app_info.dart'),

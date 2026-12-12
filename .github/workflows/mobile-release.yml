@@ -1,0 +1,349 @@
+name: Mobile release
+
+# Signed store builds of the Flutter app (apps/mobile): an Android App Bundle
+# and an iOS IPA, kept as workflow artifacts for upload to Google Play and
+# App Store Connect. See apps/mobile/RELEASING.md.
+#
+# - Pushing a tag mobile-vX.Y.Z builds prod. The tag must match the version
+#   in apps/mobile/pubspec.yaml; the build stops if it does not.
+# - A manual run builds staging, or prod when run from a mobile-v* tag.
+#
+# Secrets live in two GitHub environments, mobile-staging and mobile-prod, so
+# each can have its own keys and, for prod, required reviewers.
+on:
+  push:
+    tags: ['mobile-v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which config/<env>.json and signing secrets to use
+        type: choice
+        options: [staging, prod]
+        default: staging
+      platform:
+        type: choice
+        options: [both, android, ios]
+        default: both
+
+# One release per ref at a time; never cancel a signing run half way.
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      env: ${{ steps.plan.outputs.env }}
+      android: ${{ steps.plan.outputs.android }}
+      ios: ${{ steps.plan.outputs.ios }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - id: plan
+        # Inputs and ref names reach the script as environment variables,
+        # never interpolated into it.
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+        run: |
+          if [ "$EVENT" = push ]; then env=prod; platform=both
+          else env=$INPUT_ENV; platform=$INPUT_PLATFORM; fi
+
+          tag=""
+          if [ "$REF_TYPE" = tag ]; then tag=$REF_NAME; fi
+          # A prod build is a store version: it comes from a reviewed tag,
+          # never from whatever a branch holds today.
+          if [ "$env" = prod ] && [ -z "$tag" ]; then
+            echo "::error::prod builds run from a mobile-vX.Y.Z tag. Push the tag, or pick the tag under 'Use workflow from'."
+            exit 1
+          fi
+
+          {
+            echo "env=$env"
+            echo "tag=$tag"
+            echo "android=$([ "$platform" != ios ] && echo true || echo false)"
+            echo "ios=$([ "$platform" != android ] && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Building $platform for $env ${tag:+from $tag}"
+
+  android:
+    name: Android
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: mobile-${{ needs.plan.outputs.env }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      ENV_NAME: ${{ needs.plan.outputs.env }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        # Commit the `actions/setup-java` v6.3.0 tag resolves to (2026-11-14).
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Write config
+        env:
+          MOBILE_CONFIG_JSON: ${{ secrets.MOBILE_CONFIG_JSON }}
+        run: |
+          if [ -z "$MOBILE_CONFIG_JSON" ]; then
+            echo "::error::Secret MOBILE_CONFIG_JSON is not set in environment mobile-$ENV_NAME (the contents of config/$ENV_NAME.json)."
+            exit 1
+          fi
+          printf '%s' "$MOBILE_CONFIG_JSON" > "config/$ENV_NAME.json"
+
+      - name: Write keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 is not set in environment mobile-$ENV_NAME."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      # android/app/build.gradle.kts reads the signing values from these
+      # variables and fails the build when any is missing.
+      - name: Build app bundle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          args=(--platform android --env "$ENV_NAME")
+          if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+          node scripts/build-release.mjs "${args[@]}"
+
+      # Release builds keep Dart debug info out of the app (--split-debug-info).
+      # Without these files Sentry shows Dart crash frames as raw addresses.
+      - name: Upload debug symbols to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::notice::SENTRY_AUTH_TOKEN is not set; symbols are only kept as an artifact."
+            exit 0
+          fi
+          npx --yes @sentry/cli@3.8.4 debug-files upload build/symbols/android
+
+      - name: Keep app bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-${{ needs.plan.outputs.env }}-bundle
+          path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      # Needed to read any crash from this exact build, Sentry or not.
+      - name: Keep debug symbols
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-${{ needs.plan.outputs.env }}-symbols
+          path: |
+            apps/mobile/build/symbols/android
+            apps/mobile/build/app/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" "config/$ENV_NAME.json"
+
+  ios:
+    name: iOS
+    needs: plan
+    if: needs.plan.outputs.ios == 'true'
+    # Pinned image. Move it when Flutter needs a newer Xcode.
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: mobile-${{ needs.plan.outputs.env }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      ENV_NAME: ${{ needs.plan.outputs.env }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Write config
+        env:
+          MOBILE_CONFIG_JSON: ${{ secrets.MOBILE_CONFIG_JSON }}
+        run: |
+          if [ -z "$MOBILE_CONFIG_JSON" ]; then
+            echo "::error::Secret MOBILE_CONFIG_JSON is not set in environment mobile-$ENV_NAME (the contents of config/$ENV_NAME.json)."
+            exit 1
+          fi
+          printf '%s' "$MOBILE_CONFIG_JSON" > "config/$ENV_NAME.json"
+
+      # A throwaway keychain holds the distribution certificate; the profile
+      # goes where Xcode looks for it. ios/Flutter/Signing.xcconfig (included
+      # last by Release.xcconfig) switches the Runner target to manual signing
+      # with them, and ExportOptions.plist tells the export the same.
+      - name: Install signing
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          for name in IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 IOS_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set in environment mobile-$ENV_NAME."
+              exit 1
+            fi
+          done
+
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keychain_pass=$(openssl rand -hex 24)
+          security create-keychain -p "$keychain_pass" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_pass" "$keychain"
+          printf '%s' "$IOS_DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$IOS_DIST_CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_pass" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+          profile="$RUNNER_TEMP/release.mobileprovision"
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$profile"
+          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          profile_name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          app_id=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")
+          profile_bundle_id=${app_id#*.}
+
+          # The bundle id this build will have: base id + the config's suffix.
+          base_id=$(sed -n 's/^val baseApplicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts)
+          bundle_id="$base_id$(jq -r '.APP_ID_SUFFIX // ""' "config/$ENV_NAME.json")"
+          if [ "$profile_bundle_id" != "$bundle_id" ]; then
+            echo "::error::The provisioning profile is for $profile_bundle_id but this build is $bundle_id."
+            exit 1
+          fi
+
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$profile" "$dir/$uuid.mobileprovision"
+          done
+
+          cat > ios/Flutter/Signing.xcconfig <<EOF
+          DEVELOPMENT_TEAM = $IOS_TEAM_ID
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY = Apple Distribution
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER = $profile_name
+          EOF
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$bundle_id</key><string>$profile_name</string></dict>
+          </dict>
+          </plist>
+          EOF
+          echo "Signing $bundle_id with profile $profile_name"
+
+      - name: Build IPA
+        run: |
+          args=(--platform ios --env "$ENV_NAME" --export-options "$RUNNER_TEMP/ExportOptions.plist")
+          if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+          node scripts/build-release.mjs "${args[@]}"
+
+      # Dart symbols (--split-debug-info) and the app's dSYMs, for Sentry to
+      # symbolicate Dart and native frames.
+      - name: Upload debug symbols to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::notice::SENTRY_AUTH_TOKEN is not set; symbols are only kept as an artifact."
+            exit 0
+          fi
+          npx --yes @sentry/cli@3.8.4 debug-files upload \
+            build/symbols/ios build/ios/archive/Runner.xcarchive/dSYMs
+
+      - name: Keep IPA
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-${{ needs.plan.outputs.env }}-ipa
+          path: apps/mobile/build/ios/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep debug symbols
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-${{ needs.plan.outputs.env }}-symbols
+          path: |
+            apps/mobile/build/symbols/ios
+            apps/mobile/build/ios/archive/Runner.xcarchive/dSYMs
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN:-}" ]; then security delete-keychain "$KEYCHAIN" || true; fi
+          rm -f "$RUNNER_TEMP/release.mobileprovision" "$RUNNER_TEMP/profile.plist" \
+            ios/Flutter/Signing.xcconfig "config/$ENV_NAME.json"
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision \
+            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision

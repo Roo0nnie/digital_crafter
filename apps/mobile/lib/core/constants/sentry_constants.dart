@@ -40,17 +40,24 @@ class SentryConstants {
   static String get environment =>
       _environment.isNotEmpty ? _environment : AppConfig.env.label;
 
-  /// App version, mirrored from `pubspec.yaml`'s `version:` field.
+  /// App version, from `pubspec.yaml`'s `version:` field.
   ///
-  /// The app deliberately carries no `package_info_plus` dependency, and Dart
-  /// cannot read `pubspec.yaml` at runtime, so this is a manually mirrored
-  /// constant. **Keep these two values in sync with `pubspec.yaml` whenever the
-  /// version is bumped** — a stale value only mislabels a release tag, it does
-  /// not break anything, which is exactly why it is easy to forget.
-  static const String appVersion = '1.0.0';
+  /// Dart cannot read `pubspec.yaml` at runtime and the Flutter tool does not
+  /// pass `--build-name` to Dart, so `scripts/build-release.mjs` passes the
+  /// pubspec version as `APP_VERSION`. The default covers `flutter run`;
+  /// `test/core/constants/sentry_constants_test.dart` keeps it equal to the
+  /// pubspec, so bumping one without the other fails CI.
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
 
-  /// Build number, mirrored from the `+N` suffix of `pubspec.yaml`'s `version:`.
-  static const String buildNumber = '1';
+  /// Build number, the `+N` suffix of `pubspec.yaml`'s `version:`, passed as
+  /// `APP_BUILD_NUMBER` the same way.
+  static const String buildNumber = String.fromEnvironment(
+    'APP_BUILD_NUMBER',
+    defaultValue: '1',
+  );
 
   /// Both the flag **and** a non-empty DSN are required.
   ///
