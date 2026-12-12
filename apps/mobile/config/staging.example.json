@@ -2,6 +2,7 @@
   "APP_ENV": "staging",
   "APP_NAME": "Turbo Template Staging",
   "APP_ID_SUFFIX": ".staging",
+  "DEEP_LINK_HOST": "staging.example.com",
   "API_BASE_URL": "https://api.staging.example.com/api",
   "API_VERSION": "v1",
   "SENTRY_ENABLED": false,

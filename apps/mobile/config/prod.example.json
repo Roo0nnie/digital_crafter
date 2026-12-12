@@ -2,6 +2,7 @@
   "APP_ENV": "prod",
   "APP_NAME": "Turbo Template",
   "APP_ID_SUFFIX": "",
+  "DEEP_LINK_HOST": "example.com",
   "API_BASE_URL": "https://api.example.com/api",
   "API_VERSION": "v1",
   "SENTRY_ENABLED": false,

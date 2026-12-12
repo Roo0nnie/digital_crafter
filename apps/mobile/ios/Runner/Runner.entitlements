@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Universal links for the web app's emailed-link pages. Used only when
+	     DEEP_LINK_HOST is set: the Runner scheme's pre-action then points
+	     CODE_SIGN_ENTITLEMENTS here. The host serves
+	     /.well-known/apple-app-site-association from apps/web. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(DEEP_LINK_HOST)</string>
+	</array>
+</dict>
+</plist>

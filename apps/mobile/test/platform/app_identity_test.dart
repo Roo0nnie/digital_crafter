@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/navigation/app_router.dart';
 
 /// The app's identity (bundle id, display name) per environment, on both
 /// platforms. See config/README.md.
@@ -72,5 +73,79 @@ void main() {
       read('lib/core/constants/app_info.dart'),
       contains("static const String name = '${gradleValue('baseAppName')}';"),
     );
+  });
+
+  group('app links', () {
+    test('Android claims exactly the link routes, on the configured host', () {
+      final manifest = read('android/app/src/main/AndroidManifest.xml');
+      final paths = RegExp(
+        r'android:path="([^"]+)"',
+      ).allMatches(manifest).map((m) => m.group(1)).toList();
+
+      expect(paths, AppRoutes.linkPaths);
+      expect(manifest, contains('android:autoVerify="true"'));
+      expect(manifest, contains(r'android:host="${deepLinkHost}"'));
+      expect(
+        read('android/app/build.gradle.kts'),
+        contains('dartDefines["DEEP_LINK_HOST"]'),
+      );
+    });
+
+    test('the web serves the same paths', () {
+      final web = read('../web/core/lib/mobile-app-links.ts');
+      final paths = RegExp(r'"(/[a-z-]+)"')
+          .allMatches(
+            RegExp(
+              r'MOBILE_APP_LINK_PATHS = \[([^\]]*)\]',
+            ).firstMatch(web)!.group(1)!,
+          )
+          .map((m) => m.group(1))
+          .toList();
+
+      expect(paths, AppRoutes.linkPaths);
+    });
+
+    test('iOS signs with the associated domain only when a host is set', () {
+      // Free Apple accounts cannot have Associated Domains; a build without
+      // DEEP_LINK_HOST must not ask for it.
+      for (final config in ['Debug', 'Release']) {
+        final xcconfig = read('ios/Flutter/$config.xcconfig');
+        expect(xcconfig, contains('CODE_SIGN_ENTITLEMENTS=\n'), reason: config);
+        expect(
+          xcconfig.indexOf('#include? "DartDefines.xcconfig"'),
+          greaterThan(xcconfig.indexOf('CODE_SIGN_ENTITLEMENTS=')),
+          reason: config,
+        );
+      }
+      expect(
+        read('ios/Runner.xcodeproj/project.pbxproj'),
+        isNot(contains('CODE_SIGN_ENTITLEMENTS')),
+        reason: 'a target-level value would override the xcconfig',
+      );
+
+      final scheme = read(
+        'ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',
+      );
+      expect(scheme, contains('DEEP_LINK_HOST=?*)'));
+      expect(
+        scheme,
+        contains('CODE_SIGN_ENTITLEMENTS=Runner/Runner.entitlements'),
+      );
+      expect(
+        read('ios/Runner/Runner.entitlements'),
+        contains(r'<string>applinks:$(DEEP_LINK_HOST)</string>'),
+      );
+    });
+
+    test('Flutter hands incoming links to the router', () {
+      expect(
+        read('android/app/src/main/AndroidManifest.xml'),
+        contains('flutter_deeplinking_enabled'),
+      );
+      expect(
+        read('ios/Runner/Info.plist'),
+        contains('<key>FlutterDeepLinkingEnabled</key>\n\t<true/>'),
+      );
+    });
   });
 }

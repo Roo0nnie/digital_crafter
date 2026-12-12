@@ -6,4 +6,9 @@
 // them. See config/README.md. `scripts/rename.mjs` rewrites APP_NAME.
 APP_NAME=Turbo Template
 APP_ID_SUFFIX=
+// Set by DartDefines.xcconfig only when DEEP_LINK_HOST is configured, so a
+// build without app links needs no Associated Domains capability (which free
+// Apple accounts cannot have).
+DEEP_LINK_HOST=
+CODE_SIGN_ENTITLEMENTS=
 #include? "DartDefines.xcconfig"

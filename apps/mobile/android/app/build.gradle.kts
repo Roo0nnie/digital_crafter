@@ -63,6 +63,11 @@ android {
         applicationId = baseApplicationId + (dartDefines["APP_ID_SUFFIX"] ?: "")
         // Launcher label, read by the manifest as @string/app_name.
         resValue("string", "app_name", dartDefines["APP_NAME"]?.ifEmpty { null } ?: baseAppName)
+        // Host whose https links open the app (password reset, email
+        // verification); see config/README.md. Unset, the filter names a
+        // reserved .invalid host that never resolves, so no link matches.
+        manifestPlaceholders["deepLinkHost"] =
+            dartDefines["DEEP_LINK_HOST"]?.ifEmpty { null } ?: "app-links-off.invalid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

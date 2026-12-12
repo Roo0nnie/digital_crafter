@@ -214,6 +214,26 @@ staging, prod; see `apps/mobile/config/README.md`) and is read by
 - Never bundle `.env` as an asset, never commit a filled `staging.json` /
   `prod.json`, and never log a response body from an auth endpoint.
 
+## Navigation
+
+go_router, configured in `core/navigation/app_router.dart`.
+
+- **Tabs** are the branches of a `StatefulShellRoute.indexedStack`
+  (`/home`, `/todos`, `/profile`, `/settings`); `HomeShell` draws the bar.
+  Each tab keeps its own stack. Add a tab's detail screen as a child route
+  of the tab (`/profile/change-password`) with `name:` set to its full path,
+  so it opens inside the tab and gets a stable analytics name.
+- **Redirects** live in the pure `appRedirect()`; test new rules in
+  `test/core/navigation/app_redirect_test.dart`.
+- **Links from emails** (`AppRoutes.linkPaths`: `/reset-password`,
+  `/verify-email`) skip every gate so their token survives. Adding a link
+  path means updating the Android intent filter, the web's
+  `MOBILE_APP_LINK_PATHS` and `appRedirect`; `test/platform/` checks they
+  agree.
+- **Never put an email, token or other personal data in a URL** you build.
+  Pass it as `extra`. Locations reach logs, and query parameters reach Sentry
+  breadcrumbs (scrubbed by `breadcrumb_scrub.dart`, but do not rely on it).
+
 ## Feature Module Pattern
 
 The template's standard. Every feature has the same shape, so any developer

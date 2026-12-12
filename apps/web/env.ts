@@ -82,6 +82,15 @@ export const env = createEnv({
 		SENTRY_ORG: z.string().optional(),
 		SENTRY_PROJECT: z.string().optional(),
 		SENTRY_AUTH_TOKEN: z.string().optional(),
+
+		// Mobile app links: served at /.well-known/assetlinks.json and
+		// /.well-known/apple-app-site-association so the emailed reset and
+		// verification links open the app when it is installed. Comma-separated;
+		// unset, both files 404. Plain strings: a malformed entry is dropped from
+		// the file (see core/lib/mobile-app-links.ts), never a failed boot.
+		MOBILE_ANDROID_PACKAGES: z.string().optional(),
+		MOBILE_ANDROID_SHA256_FINGERPRINTS: z.string().optional(),
+		MOBILE_IOS_APP_IDS: z.string().optional(),
 	},
 
 	/**
@@ -141,6 +150,11 @@ export const env = createEnv({
 		SENTRY_ORG: process.env.SENTRY_ORG,
 		SENTRY_PROJECT: process.env.SENTRY_PROJECT,
 		SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+
+		// Mobile app links
+		MOBILE_ANDROID_PACKAGES: process.env.MOBILE_ANDROID_PACKAGES,
+		MOBILE_ANDROID_SHA256_FINGERPRINTS: process.env.MOBILE_ANDROID_SHA256_FINGERPRINTS,
+		MOBILE_IOS_APP_IDS: process.env.MOBILE_IOS_APP_IDS,
 
 		// Client-side variables
 		NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,

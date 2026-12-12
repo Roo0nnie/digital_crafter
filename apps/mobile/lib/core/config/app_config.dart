@@ -31,6 +31,7 @@ class ConfigValues {
     this.appEnv = '',
     this.appName = '',
     this.appIdSuffix = '',
+    this.deepLinkHost = '',
     this.apiBaseUrl = '',
     this.apiVersion = '',
     this.sentryEnabled = '',
@@ -46,6 +47,7 @@ class ConfigValues {
     appEnv: String.fromEnvironment('APP_ENV'),
     appName: String.fromEnvironment('APP_NAME'),
     appIdSuffix: String.fromEnvironment('APP_ID_SUFFIX'),
+    deepLinkHost: String.fromEnvironment('DEEP_LINK_HOST'),
     apiBaseUrl: String.fromEnvironment('API_BASE_URL'),
     apiVersion: String.fromEnvironment('API_VERSION'),
     sentryEnabled: String.fromEnvironment('SENTRY_ENABLED'),
@@ -61,6 +63,7 @@ class ConfigValues {
     'APP_ENV',
     'APP_NAME',
     'APP_ID_SUFFIX',
+    'DEEP_LINK_HOST',
     'API_BASE_URL',
     'API_VERSION',
     'SENTRY_ENABLED',
@@ -79,6 +82,7 @@ class ConfigValues {
       appEnv: v('APP_ENV'),
       appName: v('APP_NAME'),
       appIdSuffix: v('APP_ID_SUFFIX'),
+      deepLinkHost: v('DEEP_LINK_HOST'),
       apiBaseUrl: v('API_BASE_URL'),
       apiVersion: v('API_VERSION'),
       sentryEnabled: v('SENTRY_ENABLED'),
@@ -93,6 +97,7 @@ class ConfigValues {
   final String appEnv;
   final String appName;
   final String appIdSuffix;
+  final String deepLinkHost;
   final String apiBaseUrl;
   final String apiVersion;
   final String sentryEnabled;
@@ -136,6 +141,9 @@ class AppConfig {
 
   static final _apiVersion = RegExp(r'^v\d+$');
   static final _idSuffix = RegExp(r'^(\.[a-z][a-z0-9_]*)*$');
+  static final _host = RegExp(
+    r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$',
+  );
 
   /// Every problem with [values], or none. [release] is whether this is a
   /// release build: those deny cleartext traffic and have no local fallback.
@@ -160,6 +168,14 @@ class AppConfig {
       problems.add(
         'APP_ID_SUFFIX must be empty for prod: the store app id has no '
         'suffix, got "${values.appIdSuffix}".',
+      );
+    }
+
+    final host = values.deepLinkHost;
+    if (host.isNotEmpty && !_host.hasMatch(host)) {
+      problems.add(
+        'DEEP_LINK_HOST must be a bare lowercase host name like '
+        '"app.example.com" (no scheme, port or path), got "$host".',
       );
     }
 
@@ -218,11 +234,13 @@ class AppConfig {
       credentialRule: 'a project token starting with "phc_"',
     );
 
-    final host = values.posthogHost;
-    if (host.isNotEmpty) {
-      final uri = Uri.tryParse(host);
+    final posthogHost = values.posthogHost;
+    if (posthogHost.isNotEmpty) {
+      final uri = Uri.tryParse(posthogHost);
       if (uri == null || !uri.isScheme('https') || uri.host.isEmpty) {
-        problems.add('POSTHOG_HOST must be an https:// URL, got "$host".');
+        problems.add(
+          'POSTHOG_HOST must be an https:// URL, got "$posthogHost".',
+        );
       }
     }
 

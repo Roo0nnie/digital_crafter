@@ -137,6 +137,26 @@ void main() {
       expect(problems.single, isNot(contains('secret')));
     });
 
+    test('DEEP_LINK_HOST is a bare host name when set', () {
+      expect(
+        _problems(
+          const ConfigValues(deepLinkHost: 'app.shop.test'),
+          release: false,
+        ),
+        isEmpty,
+      );
+      for (final bad in [
+        'https://app.shop.test',
+        'app.shop.test/x',
+        'App.Shop.test',
+        'localhost',
+      ]) {
+        expect(_problems(ConfigValues(deepLinkHost: bad), release: false), [
+          contains('DEEP_LINK_HOST'),
+        ], reason: bad);
+      }
+    });
+
     test('checks the PostHog token and host shape', () {
       expect(_problems(_with(posthogProjectToken: 'abc')), hasLength(1));
       expect(_problems(_with(posthogHost: 'http://eu.i.posthog.com')), [

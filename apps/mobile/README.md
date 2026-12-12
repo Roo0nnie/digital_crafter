@@ -25,6 +25,10 @@ lib/
   `account`, `onboarding`) skip `domain/` and `data/`.
 - Every failure is a typed `AppFailure`; screens show `error.userMessage`,
   never server text.
+- Navigation: go_router with the tabs as shell branches. Auth covers sign-in,
+  sign-up, forgot/reset password, email verification, change password and
+  account deletion; the emailed links open the app when app links are set up
+  ([config/README.md](config/README.md#app-links-emailed-reset-and-verification-links)).
 - Spacing comes from `AppSpacing` / `AppInsets` on an 8-point grid.
 
 The full rules are in [`.ruler/mobile-rules.md`](../../.ruler/mobile-rules.md)

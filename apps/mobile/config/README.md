@@ -27,6 +27,7 @@ CI writes `staging.json` / `prod.json` from its secrets before building.
 | `APP_ENV` | `dev`, `staging` or `prod` |
 | `APP_NAME` | Launcher label, Android and iOS |
 | `APP_ID_SUFFIX` | Appended to the bundle id (`.dev`), so environments install side by side. Must be empty for `prod` |
+| `DEEP_LINK_HOST` | Host of the web app whose emailed links open the app (`app.example.com`). Empty: no app links. See below |
 | `API_BASE_URL` | Backend base URL. Empty only for dev debug builds, which fall back to the emulator / simulator host. `https://` for prod and every release build |
 | `API_VERSION` | `v1` |
 | `SENTRY_ENABLED`, `SENTRY_DSN` | Crash reporting; on only when both are set |
@@ -45,10 +46,39 @@ The Flutter tool hands defines to native builds only as the base64
 
 - **Android:** `android/app/build.gradle.kts` decodes `-Pdart-defines` and
   sets `applicationId` (base + `APP_ID_SUFFIX`) and the `app_name` string.
+- **Android:** the same values set the `deepLinkHost` manifest placeholder
+  for the app-link intent filter.
 - **iOS:** a pre-action in the `Runner` scheme decodes `DART_DEFINES` into
   `ios/Flutter/DartDefines.xcconfig` (gitignored), which `Debug.xcconfig` and
   `Release.xcconfig` include. The bundle id is
-  `<base>$(APP_ID_SUFFIX)` and the display name `$(APP_NAME)`.
+  `<base>$(APP_ID_SUFFIX)` and the display name `$(APP_NAME)`. A non-empty
+  `DEEP_LINK_HOST` also switches on `Runner/Runner.entitlements`
+  (`applinks:$(DEEP_LINK_HOST)`).
+
+## App links (emailed reset and verification links)
+
+The auth emails link to the web app: `https://<web>/reset-password?token=`
+and `/verify-email?token=`. With app links set up, those URLs open the app
+when it is installed and the website when it is not. No backend change.
+
+1. Set `DEEP_LINK_HOST` to the web app's host (the host of the backend's
+   `APP_WEB_URL`) in each config that should open links.
+2. On that web deployment set `MOBILE_ANDROID_PACKAGES`,
+   `MOBILE_ANDROID_SHA256_FINGERPRINTS` and `MOBILE_IOS_APP_IDS` (see
+   `apps/web/.env.example`). It then serves
+   `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+3. iOS: enable Associated Domains on the App ID (Xcode does this with
+   automatic signing). The entitlement is added only when `DEEP_LINK_HOST` is
+   set, so builds without it, including free Apple accounts, are unaffected.
+
+The claimed paths are `AppRoutes.linkPaths`; the Android intent filter, the
+web's `MOBILE_APP_LINK_PATHS` and a platform test keep them in step.
+
+To try a link on an Android emulator before verification works:
+
+```bash
+adb shell am start -a android.intent.action.VIEW   -d "https://<DEEP_LINK_HOST>/reset-password?token=test" <package>
+```
 
 ## Secrets
 

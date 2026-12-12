@@ -38,6 +38,22 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- App links: the web app's emailed-link pages open here when the
+                 app is installed. autoVerify checks the host's
+                 /.well-known/assetlinks.json, served by apps/web. Paths must
+                 match AppRoutes.linkPaths. Host from DEEP_LINK_HOST. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="${deepLinkHost}"/>
+                <data android:path="/reset-password"/>
+                <data android:path="/verify-email"/>
+            </intent-filter>
+            <!-- go_router reads the incoming link's path and query. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="true" />
         </activity>
         <!-- PostHog: the native SDK must not start itself from this manifest.
              It is set up from Dart only when the build supplies the

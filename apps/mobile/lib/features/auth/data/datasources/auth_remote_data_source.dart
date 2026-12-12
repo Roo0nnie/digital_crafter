@@ -140,20 +140,16 @@ class AuthRemoteDataSource {
   /// `GET /verify-email?token=` with the token from the emailed link.
   Future<void> verifyEmail({required String token}) async {
     await _send(
-      () => _dio.get(
-        ApiConstants.verifyEmail,
-        queryParameters: {'token': token},
-      ),
+      () =>
+          _dio.get(ApiConstants.verifyEmail, queryParameters: {'token': token}),
     );
   }
 
   /// `POST /send-verification-email`.
   Future<void> sendVerificationEmail({required String email}) async {
     await _send(
-      () => _dio.post(
-        ApiConstants.sendVerificationEmail,
-        data: {'email': email},
-      ),
+      () =>
+          _dio.post(ApiConstants.sendVerificationEmail, data: {'email': email}),
     );
   }
 
