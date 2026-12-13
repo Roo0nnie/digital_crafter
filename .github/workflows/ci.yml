@@ -67,6 +67,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       # This repository only. The Flutter app; the pinned gate cannot test it.
       mobile: ${{ steps.filter.outputs.mobile }}
+      # This repository only. What the Android and iOS builds depend on.
+      mobile_native: ${{ steps.filter.outputs.mobile_native }}
     steps:
       - name: Checkout
         # Same pin as backend-e2e. Full history so a push diff has a parent.
@@ -106,6 +108,16 @@ jobs:
             # This repository only. The Flutter app and this workflow.
             mobile:
               - 'apps/mobile/**'
+              - '.github/workflows/ci.yml'
+            # This repository only. Native projects, plugins (pubspec), the
+            # environment configs the builds read, and the release script.
+            mobile_native:
+              - 'apps/mobile/android/**'
+              - 'apps/mobile/ios/**'
+              - 'apps/mobile/pubspec.yaml'
+              - 'apps/mobile/pubspec.lock'
+              - 'apps/mobile/config/**'
+              - 'apps/mobile/scripts/build-release.mjs'
               - '.github/workflows/ci.yml'
 
   quality:
@@ -398,7 +410,7 @@ jobs:
     needs: changes
     if: ${{ (needs.changes.outputs.mobile == 'true' || github.event_name == 'workflow_dispatch') && inputs.skip-e2e != true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     defaults:
@@ -429,6 +441,136 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      # The rename script edits native files nothing else touches. Run it on a
+      # copy and check that Android and iOS still agree afterwards.
+      - name: Rename script
+        run: |
+          copy="$RUNNER_TEMP/rename-check"
+          cp -r . "$copy"
+          cd "$copy"
+          node scripts/rename.mjs --id com.acme.renamecheck --name "Rename Check"
+          flutter test test/platform test/core/config
+
+      # The release workflow builds through this script. Run its checks (tag
+      # against pubspec, config validation) on the committed example config.
+      - name: Release script
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          node scripts/build-release.mjs --platform android --env staging \
+            --config config/staging.example.json --tag "mobile-v$version" --dry-run
+          if node scripts/build-release.mjs --platform android --env prod \
+            --config config/staging.example.json --dry-run; then
+            echo "::error::build-release accepted a staging config for prod"
+            exit 1
+          fi
+
+      # The feature brick is template code nothing else compiles. Generate
+      # both kinds of feature into this throwaway checkout and hold the output
+      # to the same gates, so a brick that drifts from the app fails here, not
+      # in the next project built from the template.
+      - name: Feature brick
+        run: |
+          dart pub global activate mason_cli 0.1.4
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          mason get
+          mason make feature --name brick_check_items --entity brick_check_item --api true
+          mason make feature --name brick_check_home --entity unused --api false
+          dart run build_runner build --delete-conflicting-outputs
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze lib test
+          flutter test test/architecture_test.dart test/core/theme/spacing_guard_test.dart test/l10n test/features/brick_check_items test/features/brick_check_home
+
+  # Compiles the native projects, which nothing above does. The Android build
+  # runs on Linux; the iOS one needs macOS (about ten times the runner cost),
+  # so both run only when native files, plugins or configs change.
+  #
+  # Unsigned: release signing lives in mobile-release.yml. The iOS build is
+  # the only check that the Runner scheme pre-action, which writes the app
+  # identity and app-link entitlement into DartDefines.xcconfig, still works.
+  mobile-build:
+    name: Mobile build (${{ matrix.platform }})
+    needs: changes
+    if: ${{ (needs.changes.outputs.mobile_native == 'true' || github.event_name == 'workflow_dispatch') && inputs.skip-e2e != true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest
+          - platform: ios
+            # Pinned image. Move it when Flutter needs a newer Xcode.
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      # Staging: an id suffix, a display name and an app-link host, so the
+      # build shows each reached the native side.
+      CONFIG: config/staging.example.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Java
+        if: matrix.platform == 'android'
+        # Commit the `actions/setup-java` v6.3.0 tag resolves to (2026-11-14).
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Build Android
+        if: matrix.platform == 'android'
+        run: flutter build apk --debug --dart-define-from-file="$CONFIG"
+
+      # The packaged manifest, not the source: placeholders resolved.
+      - name: Check Android app links
+        if: matrix.platform == 'android'
+        run: |
+          host=$(jq -r .DEEP_LINK_HOST "$CONFIG")
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          manifest=$("$aapt2" dump xmltree build/app/outputs/flutter-apk/app-debug.apk --file AndroidManifest.xml)
+          for want in 'autoVerify(0x010104ee)=true' "host(0x01010028)=\"$host\"" \
+            'path(0x0101002a)="/reset-password"' 'path(0x0101002a)="/verify-email"'; do
+            grep -qF "$want" <<<"$manifest" || { echo "::error::manifest is missing $want"; exit 1; }
+          done
+
+      - name: Build iOS
+        if: matrix.platform == 'ios'
+        run: flutter build ios --release --no-codesign --dart-define-from-file="$CONFIG"
+
+      - name: Check iOS app identity
+        if: matrix.platform == 'ios'
+        run: |
+          defines=ios/Flutter/DartDefines.xcconfig
+          cat "$defines"
+          for want in "APP_ID_SUFFIX=$(jq -r .APP_ID_SUFFIX "$CONFIG")" \
+            "APP_NAME=$(jq -r .APP_NAME "$CONFIG")" \
+            "DEEP_LINK_HOST=$(jq -r .DEEP_LINK_HOST "$CONFIG")" \
+            'CODE_SIGN_ENTITLEMENTS=Runner/Runner.entitlements'; do
+            grep -qxF "$want" "$defines" || { echo "::error::$defines is missing $want"; exit 1; }
+          done
+          plist=build/ios/iphoneos/Runner.app/Info.plist
+          id=$(plutil -extract CFBundleIdentifier raw "$plist")
+          name=$(plutil -extract CFBundleDisplayName raw "$plist")
+          echo "bundle id: $id, display name: $name"
+          [[ "$id" == *"$(jq -r .APP_ID_SUFFIX "$CONFIG")" ]] || { echo "::error::bundle id $id lacks the suffix"; exit 1; }
+          [[ "$name" == "$(jq -r .APP_NAME "$CONFIG")" ]] || { echo "::error::display name is $name"; exit 1; }
 
   public-ids:
     name: Public ids

@@ -22,6 +22,22 @@
                </EnvironmentBuildable>
             </ActionContent>
          </ExecutionAction>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Write App Identity From Dart Defines"
+               scriptText = "# Writes the APP_* values from --dart-define-from-file into&#10;# Flutter/DartDefines.xcconfig, which Debug.xcconfig and Release.xcconfig&#10;# include. Flutter passes defines to Xcode only as DART_DEFINES, a&#10;# comma-separated list of base64 KEY=value pairs. See config/README.md.&#10;out=&quot;${SRCROOT}/Flutter/DartDefines.xcconfig&quot;&#10;: &gt; &quot;$out&quot;&#10;for item in $(echo &quot;${DART_DEFINES}&quot; | tr ',' ' '); do&#10;  pair=$(echo &quot;$item&quot; | base64 --decode 2&gt;/dev/null || echo &quot;$item&quot; | base64 -D)&#10;  case &quot;$pair&quot; in&#10;    APP_ID_SUFFIX=*|APP_NAME=*) echo &quot;$pair&quot; &gt;&gt; &quot;$out&quot; ;;&#10;    DEEP_LINK_HOST=?*)&#10;      echo &quot;$pair&quot; &gt;&gt; &quot;$out&quot;&#10;      echo &quot;CODE_SIGN_ENTITLEMENTS=Runner/Runner.entitlements&quot; &gt;&gt; &quot;$out&quot; ;;&#10;  esac&#10;done&#10;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "97C146ED1CF9000F007C117D"
+                     BuildableName = "Runner.app"
+                     BlueprintName = "Runner"
+                     ReferencedContainer = "container:Runner.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
       </PreActions>
       <BuildActionEntries>
          <BuildActionEntry

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_styles.dart';
+import 'package:mobile/core/theme/app_styles.dart';
 
 class AppTextField extends StatefulWidget {
   final TextEditingController? controller;
@@ -105,7 +105,9 @@ class _AppTextFieldState extends State<AppTextField> {
             focusedBorder: InputBorder.none,
             errorBorder: InputBorder.none,
             focusedErrorBorder: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.s12,
+            ),
             floatingLabelStyle: theme.textTheme.labelMedium?.copyWith(
               color: _errorText != null
                   ? theme.colorScheme.error
@@ -150,7 +152,7 @@ class _AppTextFieldState extends State<AppTextField> {
             alignment: Alignment.topCenter,
             child: _errorText != null
                 ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: AppSpacing.s8),
                     child: Text(
                       _errorText!,
                       style: theme.textTheme.labelMedium?.copyWith(

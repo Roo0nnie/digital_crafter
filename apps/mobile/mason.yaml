@@ -1,0 +1,5 @@
+# Code generators for this app. Run `mason get` once, then see
+# bricks/feature/README.md.
+bricks:
+  feature:
+    path: bricks/feature

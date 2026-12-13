@@ -24,7 +24,7 @@ than generalising from this file.
 | ---------------------- | --------------------------------------------------- | ------ |
 | iOS privacy manifest   | `ios/Runner/PrivacyInfo.xcprivacy`                  | Done   |
 | Manifest wired to target | `ios/Runner.xcodeproj` → Runner → Resources       | Done   |
-| Manifest regression guard | `test/privacy_manifest_test.dart`                  | Done   |
+| Manifest regression guard | `test/platform/privacy_manifest_test.dart`                  | Done   |
 | Play Data Safety form  | Play Console (no repo artifact)                     | Answers below |
 | Account deletion (iOS/Android) | `features/profile/.../delete_account_tile.dart` | Done   |
 | Account deletion (web) | `apps/web` — **not built**                          | Gap    |
@@ -209,9 +209,8 @@ rejection on its own.
 
 Still worth closing before release, in rough order of review risk:
 
-- `SentryConstants.appVersion` / `buildNumber` are hand-mirrored from
-  `pubspec.yaml`. A version bump that misses them mislabels every release in
-  Sentry. Check both on each bump.
+- `AppInfo.version` / `buildNumber` defaults mirror `pubspec.yaml`. Release
+  builds pass the real values, and a test fails when the defaults drift.
 - No signing config, no fastlane, no `deploy-mobile.yml`. Releases are
   manual today; builds must carry the `--dart-define` set or ship with
   telemetry silently off.
@@ -252,14 +251,11 @@ pnpm --filter mobile test
 pnpm --filter @repo/db test
 cd apps/mobile && flutter analyze
 
-# Release builds must pass the defines, or telemetry ships off
-flutter build ipa --release \
-  --dart-define=SENTRY_ENABLED=true \
-  --dart-define=SENTRY_DSN=... \
-  --dart-define=SENTRY_ENVIRONMENT=production \
-  --dart-define=POSTHOG_ENABLED=true \
-  --dart-define=POSTHOG_PROJECT_TOKEN=... \
-  --dart-define=POSTHOG_HOST=https://eu.i.posthog.com
+# Release builds take the filled prod config (config/prod.example.json ->
+# config/prod.json, gitignored). Without SENTRY_* / POSTHOG_* set there,
+# telemetry ships off. AppConfig refuses to start on a broken config.
+flutter build appbundle --release --dart-define-from-file=config/prod.json
+flutter build ipa --release --dart-define-from-file=config/prod.json
 ```
 
 ## See Also
@@ -267,13 +263,13 @@ flutter build ipa --release \
 - `observability-sentry` — how the dual-gate `SENTRY_ENABLED` + DSN rule works
   and where the shared redaction policy lives. That skill covers *how* telemetry
   is wired; this one covers *what you must declare* because of it.
-- `test/privacy_manifest_test.dart` — the guard. It fails if the manifest leaves
+- `test/platform/privacy_manifest_test.dart` — the guard. It fails if the manifest leaves
   the Resources phase, if a `Linked` flag drifts, if a reason code is not on
   Apple's list, or if a privacy-relevant Sentry/PostHog option is flipped on
   without the manifest following.
-- `test/auth_hardening_test.dart` — the Android release-signing and manifest
+- `test/platform/android_release_test.dart` — the Android release-signing and manifest
   hardening equivalents.
-- `test/delete_account_test.dart` — what the delete request sends, how each
+- `test/features/auth/data/repositories/delete_account_test.dart` — what the delete request sends, how each
   refusal is classified, and that a refused delete leaves the session cookie
   on disk.
 - `packages/db/src/orphaned-user-rows.spec.ts` — the two tables no foreign key

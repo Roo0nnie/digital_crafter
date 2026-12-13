@@ -1,0 +1,23 @@
+name: feature
+description: A feature module that follows the mobile app's feature standard (.ruler/mobile-rules.md).
+version: 0.1.0+1
+
+environment:
+  mason: ^0.1.0
+
+vars:
+  name:
+    type: string
+    description: The feature folder name, plural, snake_case (e.g. orders, order_items).
+    default: orders
+    prompt: Feature name (plural, e.g. orders)?
+  entity:
+    type: string
+    description: The thing the feature owns, singular (e.g. order). Ignored when api is false.
+    default: order
+    prompt: Entity name (singular, e.g. order)?
+  api:
+    type: boolean
+    description: True for a feature that owns data from the API (domain + data + presentation). False for a presentation-only screen.
+    default: true
+    prompt: Does this feature own data from the API?

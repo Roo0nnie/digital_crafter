@@ -4,8 +4,10 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/app.dart';
+import 'package:mobile/core/config/app_config.dart';
 import 'package:mobile/core/constants/posthog_constants.dart';
 import 'package:mobile/core/constants/redacted_fields.dart';
+import 'package:mobile/services/analytics/breadcrumb_scrub.dart';
 import 'package:mobile/core/constants/sentry_constants.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/services/analytics/analytics_identity_marker.dart';
@@ -20,11 +22,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Load environment variables
-  // No `.env` is loaded. It used to be bundled as a Flutter
-  // asset, which ships it inside the APK in cleartext where unzipping the
-  // package reveals it. Configuration now arrives via --dart-define; see
-  // ApiConstants.
+  // Configuration is compiled in with --dart-define-from-file (see
+  // config/README.md); nothing is read from a bundled `.env`, which would
+  // ship in cleartext inside the APK. Check it before anything uses it: a
+  // misconfigured build stops here with the full list of problems instead of
+  // talking to the wrong server or silently dropping crash reports.
+  AppConfig.ensureValid();
 
   // Error monitoring is opt-in at build time. When the defines are absent
   // (SentryConstants.isEnabled == false) the startup path below is the exact
@@ -76,6 +79,12 @@ Future<void> main() async {
     // Defence in depth. Nothing below should ever have anything to strip,
     // given the options above — which is exactly why it is cheap to run.
     options.beforeSend = _scrubEvent;
+
+    // Breadcrumbs are scrubbed as they are recorded, not only when an event
+    // is sent: the SDK mirrors them into the native crash reporter, whose
+    // reports never pass through beforeSend. Navigation breadcrumbs carry
+    // the route's query parameters, and an emailed link's query is a token.
+    options.beforeBreadcrumb = scrubBreadcrumb;
   }, appRunner: _bootstrap);
 }
 
@@ -159,24 +168,9 @@ SentryEvent? _scrubEvent(SentryEvent event, Hint hint) {
     );
   }
 
-  final breadcrumbs = event.breadcrumbs;
-  if (breadcrumbs != null) {
-    for (final breadcrumb in breadcrumbs) {
-      breadcrumb.data?.removeWhere((key, _) => _isRedactedField(key));
-    }
-  }
+  event.breadcrumbs?.forEach(scrubBreadcrumb);
 
   return event;
-}
-
-/// Case-insensitive match against the shared redaction list. Header names
-/// arrive in mixed case (`Set-Cookie`, `Authorization`) while the manifest
-/// spells them lowercase.
-bool _isRedactedField(String key) {
-  final lowered = key.toLowerCase();
-  return kRedactedFieldNames.any(
-    (String field) => field.toLowerCase() == lowered,
-  );
 }
 
 /// Global handler for notification tap and action button events.

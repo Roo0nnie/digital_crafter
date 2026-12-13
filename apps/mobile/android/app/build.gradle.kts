@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -7,11 +8,36 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The app's base identity. `scripts/rename.mjs` rewrites these two values.
+val baseApplicationId = "com.quanbyit.turbotemplate"
+val baseAppName = "Turbo Template"
+
+// Values from `--dart-define-from-file=config/<env>.json`. The Flutter tool
+// passes defines to Gradle only as `-Pdart-defines`, a comma-separated list
+// of base64 `KEY=value` pairs. See config/README.md.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.filter { it.isNotEmpty() }
+        ?.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+        ?.mapNotNull { pair ->
+            val i = pair.indexOf('=')
+            if (i > 0) pair.substring(0, i) to pair.substring(i + 1) else null
+        }
+        ?.toMap()
+        ?: emptyMap()
+
 android {
-    // Kept in step with applicationId below; see the warning there.
-    namespace = "com.quanbyit.turbotemplate"
+    // Kept in step with applicationId below; see the warning there. Never
+    // suffixed: the Kotlin package and R class stay the same in every
+    // environment.
+    namespace = baseApplicationId
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -31,7 +57,17 @@ android {
         // WARNING: this value CANNOT be changed after the first store publish.
         // Changing it produces a different app: existing installs never receive
         // the update, and the old id can never be reused. Decide it once.
-        applicationId = "com.quanbyit.turbotemplate"
+        //
+        // APP_ID_SUFFIX (".dev", ".staging") lets each environment install
+        // beside the store app. prod has none; AppConfig refuses one.
+        applicationId = baseApplicationId + (dartDefines["APP_ID_SUFFIX"] ?: "")
+        // Launcher label, read by the manifest as @string/app_name.
+        resValue("string", "app_name", dartDefines["APP_NAME"]?.ifEmpty { null } ?: baseAppName)
+        // Host whose https links open the app (password reset, email
+        // verification); see config/README.md. Unset, the filter names a
+        // reserved .invalid host that never resolves, so no link matches.
+        manifestPlaceholders["deepLinkHost"] =
+            dartDefines["DEEP_LINK_HOST"]?.ifEmpty { null } ?: "app-links-off.invalid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

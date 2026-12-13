@@ -1,13 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:mobile/features/todos/data/models/todo_model.dart';
-import 'package:mobile/features/todos/data/todos_repository.dart';
+import 'package:mobile/features/todos/domain/entities/todo.dart';
+import 'package:mobile/features/todos/data/repositories/todos_repository_impl.dart';
 
 part 'todos_provider.g.dart';
 
 @riverpod
 class TodosList extends _$TodosList {
   @override
-  Future<List<TodoModel>> build() async {
+  Future<List<Todo>> build() async {
     return ref.read(todosRepositoryProvider).fetchAll();
   }
 
@@ -18,13 +18,13 @@ class TodosList extends _$TodosList {
     final repo = ref.read(todosRepositoryProvider);
     final newTodo = await repo.create(title: title, completed: completed);
 
-    final current = state.value ?? <TodoModel>[];
+    final current = state.value ?? <Todo>[];
     state = AsyncData([...current, newTodo]);
   }
 
-  Future<void> toggleTodo(TodoModel todo) async {
+  Future<void> toggleTodo(Todo todo) async {
     final previousState = state;
-    final todos = List<TodoModel>.from(state.value ?? <TodoModel>[]);
+    final todos = List<Todo>.from(state.value ?? <Todo>[]);
     final index = todos.indexWhere((t) => t.id == todo.id);
     if (index == -1) return;
 
@@ -47,7 +47,7 @@ class TodosList extends _$TodosList {
     final repo = ref.read(todosRepositoryProvider);
     final updated = await repo.update(id, title: title, completed: completed);
 
-    final todos = List<TodoModel>.from(state.value ?? <TodoModel>[]);
+    final todos = List<Todo>.from(state.value ?? <Todo>[]);
     final index = todos.indexWhere((t) => t.id == id);
     if (index != -1) {
       todos[index] = updated;
@@ -57,7 +57,7 @@ class TodosList extends _$TodosList {
 
   Future<void> deleteTodo(int id) async {
     final previousState = state;
-    final todos = List<TodoModel>.from(state.value ?? <TodoModel>[]);
+    final todos = List<Todo>.from(state.value ?? <Todo>[]);
 
     // Optimistic removal
     todos.removeWhere((t) => t.id == id);

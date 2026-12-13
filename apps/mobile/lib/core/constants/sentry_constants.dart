@@ -1,3 +1,6 @@
+import 'package:mobile/core/config/app_config.dart';
+import 'package:mobile/core/constants/app_info.dart';
+
 /// Sentry configuration, resolved from build-time configuration.
 ///
 /// Follows the same rule as [ApiConstants]: nothing arrives from a bundled
@@ -28,23 +31,19 @@ class SentryConstants {
     defaultValue: false,
   );
 
-  /// Deployment environment tag attached to every event.
-  static const String environment = String.fromEnvironment(
+  static const String _environment = String.fromEnvironment(
     'SENTRY_ENVIRONMENT',
-    defaultValue: 'development',
   );
 
-  /// App version, mirrored from `pubspec.yaml`'s `version:` field.
-  ///
-  /// The app deliberately carries no `package_info_plus` dependency, and Dart
-  /// cannot read `pubspec.yaml` at runtime, so this is a manually mirrored
-  /// constant. **Keep these two values in sync with `pubspec.yaml` whenever the
-  /// version is bumped** — a stale value only mislabels a release tag, it does
-  /// not break anything, which is exactly why it is easy to forget.
-  static const String appVersion = '1.0.0';
+  /// Deployment environment tag attached to every event: SENTRY_ENVIRONMENT
+  /// when set, otherwise derived from APP_ENV (`development`, `staging`,
+  /// `production`).
+  static String get environment =>
+      _environment.isNotEmpty ? _environment : AppConfig.env.label;
 
-  /// Build number, mirrored from the `+N` suffix of `pubspec.yaml`'s `version:`.
-  static const String buildNumber = '1';
+  /// App version and build number: see [AppInfo.version].
+  static const String appVersion = AppInfo.version;
+  static const String buildNumber = AppInfo.buildNumber;
 
   /// Both the flag **and** a non-empty DSN are required.
   ///

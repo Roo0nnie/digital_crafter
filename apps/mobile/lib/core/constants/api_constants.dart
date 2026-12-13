@@ -7,14 +7,16 @@ import 'package:flutter/foundation.dart';
 /// `.env` shipped inside every APK in cleartext, and a release built without
 /// configuration silently pointed at a non-TLS address instead of failing.
 ///
-/// Configuration now arrives via `--dart-define`, which is compiled in rather
-/// than bundled as a readable asset:
+/// Configuration now arrives from `config/<env>.json` via
+/// `--dart-define-from-file`, which is compiled in rather than bundled as a
+/// readable asset (see `config/README.md`):
 ///
 /// ```bash
-/// flutter build apk --release \
-///   --dart-define=API_BASE_URL=https://api.example.com/api \
-///   --dart-define=API_VERSION=v1
+/// flutter build appbundle --release --dart-define-from-file=config/prod.json
 /// ```
+///
+/// `AppConfig.ensureValid()` checks these values at startup; the checks below
+/// stay as the last line of defence.
 class ApiConstants {
   ApiConstants._();
 
@@ -78,7 +80,17 @@ class ApiConstants {
   // existing is a server-side decision, not a client one.
   static String get deleteAccount => '$versionedUrl/auth/delete-user';
 
-  // Todo endpoints (NestJS - oRPC)
-  static String get todos => '$versionedUrl/example/todos';
-  static String todoById(int id) => '$versionedUrl/example/todos/$id';
+  // Password reset and email verification. The emails link to the web app
+  // (`/reset-password?token=`, `/verify-email?token=`); with app links set up
+  // those open this app instead (see config/README.md).
+  static String get requestPasswordReset =>
+      '$versionedUrl/auth/request-password-reset';
+  static String get resetPassword => '$versionedUrl/auth/reset-password';
+  static String get verifyEmail => '$versionedUrl/auth/verify-email';
+  static String get sendVerificationEmail =>
+      '$versionedUrl/auth/send-verification-email';
+  static String get changePassword => '$versionedUrl/auth/change-password';
+
+  // Feature endpoints live in each feature's remote data source, built from
+  // [versionedUrl], so removing a feature removes its endpoints.
 }

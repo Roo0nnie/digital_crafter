@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
+import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
+import 'package:mobile/shared/widgets/offline_banner.dart';
 
 /// Root widget for the application.
 ///
@@ -21,12 +24,18 @@ class App extends ConsumerWidget {
 
     return ToastificationWrapper(
       child: MaterialApp.router(
-        title: 'Turbo Template',
+        title: AppInfo.name,
+        // The device language when it is supported, English otherwise.
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         themeMode: mode,
         theme: light,
         darkTheme: dark,
         routerConfig: router,
+        // Above every route, so each screen gets the offline strip for free.
+        builder: (context, child) =>
+            OfflineBanner(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

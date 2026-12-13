@@ -101,14 +101,3 @@ ThemeData darkTheme(Ref ref) {
   final colorScheme = ref.watch(appColorSchemeProvider);
   return FlexThemeConfig.dark(colorScheme);
 }
-
-/// Provider that returns a display name for the current theme mode.
-@riverpod
-String themeModeDisplayName(Ref ref) {
-  final mode = ref.watch(themeModeProvider);
-  return switch (mode) {
-    ThemeMode.system => 'System',
-    ThemeMode.light => 'Light',
-    ThemeMode.dark => 'Dark',
-  };
-}
