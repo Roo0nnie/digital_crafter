@@ -408,5 +408,22 @@
   "tourReplayTitle": "Replay the tour",
   "@tourReplayTitle": {"description": "Feature tour step on the take-a-tour row: title."},
   "tourReplayBody": "Tap here any time to replay this tour.",
-  "@tourReplayBody": {"description": "Feature tour step on the take-a-tour row: text."}
+  "@tourReplayBody": {"description": "Feature tour step on the take-a-tour row: text."},
+
+  "updateRequiredTitle": "Update required",
+  "@updateRequiredTitle": {"description": "Heading of the screen that blocks an app version too old to use."},
+  "updateRequiredBody": "This version of the app is no longer supported. Update to keep using it.",
+  "@updateRequiredBody": {"description": "Text of the update-required screen when the store can be opened."},
+  "updateRequiredBodyNoStore": "This version of the app is no longer supported. Update it from your app store to keep using it.",
+  "@updateRequiredBodyNoStore": {"description": "Text of the update-required screen when no store link is configured."},
+  "updateAvailableTitle": "Update available",
+  "@updateAvailableTitle": {"description": "Title of the dialog offering an optional update."},
+  "updateAvailableBody": "Version {version} is available. Update now for the latest fixes and features.",
+  "@updateAvailableBody": {"description": "Text of the dialog offering an optional update.", "placeholders": {"version": {"type": "String", "example": "1.4.0"}}},
+  "updateAction": "Update",
+  "@updateAction": {"description": "Button that opens the app store listing to update the app."},
+  "updateLater": "Later",
+  "@updateLater": {"description": "Button that puts off an optional update until a newer version is published."},
+  "updateStoreOpenFailed": "Could not open the app store. Update the app from your store instead.",
+  "@updateStoreOpenFailed": {"description": "Snackbar when the store listing could not be opened."}
 }

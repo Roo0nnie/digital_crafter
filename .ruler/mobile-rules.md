@@ -244,6 +244,21 @@ go_router, configured in `core/navigation/app_router.dart`.
   failures then retry by themselves when the network returns.
 - Caching data for offline use is per feature, not in the template.
 
+## App updates
+
+`features/app_update` asks `GET /v1/mobile/version-policy` at launch and on
+each return to the foreground (at most every 30 minutes after a success).
+
+- Below the platform's minimum version, the router sends every location to
+  `/update-required`; nothing else opens until a later check lifts it.
+- Below the latest version, the signed-in shell offers an update once.
+  "Later" is remembered per version in SharedPreferences.
+- Fail open: a failed check never blocks. Unset backend variables mean no
+  policy.
+- The versions are backend env vars (`MOBILE_<PLATFORM>_MIN_VERSION`,
+  `_LATEST_VERSION`, `_STORE_URL`). Raise a minimum only once that build is
+  live in the store.
+
 ## Localization
 
 Flutter gen-l10n; settings in `apps/mobile/l10n.yaml`.
@@ -271,7 +286,8 @@ See `apps/mobile/RELEASING.md`.
   `flutter build appbundle|ipa`: it validates the config and stamps the
   Sentry release.
 - The version lives in `pubspec.yaml`. Bumping it means bumping the
-  defaults in `sentry_constants.dart` too (a test checks).
+  defaults of `AppInfo.version` / `buildNumber` too (a test checks): the
+  update check and Sentry both read them.
 - iOS signing goes in `ios/Flutter/Signing.xcconfig`, never in
   `project.pbxproj` (a test checks). Never commit keystores, `.p12` files,
   profiles or `key.properties`.

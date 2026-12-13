@@ -17,9 +17,8 @@ script:
 
 1. Bump `version:` in `pubspec.yaml`. The build number (`+N`) must be higher
    than any build already uploaded, on both stores. Also change the default
-   `appVersion` and `buildNumber` in
-   `lib/core/constants/sentry_constants.dart`; a test fails until they match
-   the pubspec.
+   `version` and `buildNumber` in `lib/core/constants/app_info.dart`; a test
+   fails until they match the pubspec.
 2. Merge the bump, then tag the merge commit and push the tag:
 
    ```bash
@@ -35,6 +34,13 @@ script:
      `xcrun altool --upload-app`.
    - `*-symbols`: keep these. Crash reports from this exact build need them.
      They stay 90 days, and are uploaded to Sentry when it is configured.
+
+4. Once the store has approved the build and it is live, set the backend's
+   `MOBILE_ANDROID_LATEST_VERSION` / `MOBILE_IOS_LATEST_VERSION` to it, so
+   older builds are offered the update. To force everyone onto it, raise
+   `MOBILE_<PLATFORM>_MIN_VERSION` too. Never raise a minimum before that
+   version is downloadable: users would be blocked with nothing to update
+   to. Set `MOBILE_<PLATFORM>_STORE_URL` once, to the store listing.
 
 **Staging:** go to Actions › Mobile release › Run workflow, choose
 `staging`, and choose a platform. This runs from any branch. Prod runs only

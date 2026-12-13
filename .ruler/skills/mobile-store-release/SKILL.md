@@ -209,9 +209,8 @@ rejection on its own.
 
 Still worth closing before release, in rough order of review risk:
 
-- `SentryConstants.appVersion` / `buildNumber` are hand-mirrored from
-  `pubspec.yaml`. A version bump that misses them mislabels every release in
-  Sentry. Check both on each bump.
+- `AppInfo.version` / `buildNumber` defaults mirror `pubspec.yaml`. Release
+  builds pass the real values, and a test fails when the defaults drift.
 - No signing config, no fastlane, no `deploy-mobile.yml`. Releases are
   manual today; builds must carry the `--dart-define` set or ship with
   telemetry silently off.

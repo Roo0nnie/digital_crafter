@@ -28,6 +28,9 @@ lib/
 - Offline: a strip shows across the top while the device has no network,
   and an error view for a connection failure retries by itself when the
   network returns (`services/connectivity`, `shared/widgets/offline_banner.dart`).
+- Updates: the backend's version policy blocks builds below a minimum and
+  offers an update below the latest (`features/app_update`; backend env vars
+  `MOBILE_<PLATFORM>_*`). A failed check never blocks.
 - Every string the user sees is in `lib/l10n/app_en.arb` and read through
   `context.l10n`. The app follows the device language when an
   `app_<locale>.arb` exists for it; add one to translate.

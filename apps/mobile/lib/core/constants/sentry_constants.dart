@@ -1,4 +1,5 @@
 import 'package:mobile/core/config/app_config.dart';
+import 'package:mobile/core/constants/app_info.dart';
 
 /// Sentry configuration, resolved from build-time configuration.
 ///
@@ -40,24 +41,9 @@ class SentryConstants {
   static String get environment =>
       _environment.isNotEmpty ? _environment : AppConfig.env.label;
 
-  /// App version, from `pubspec.yaml`'s `version:` field.
-  ///
-  /// Dart cannot read `pubspec.yaml` at runtime and the Flutter tool does not
-  /// pass `--build-name` to Dart, so `scripts/build-release.mjs` passes the
-  /// pubspec version as `APP_VERSION`. The default covers `flutter run`;
-  /// `test/core/constants/sentry_constants_test.dart` keeps it equal to the
-  /// pubspec, so bumping one without the other fails CI.
-  static const String appVersion = String.fromEnvironment(
-    'APP_VERSION',
-    defaultValue: '1.0.0',
-  );
-
-  /// Build number, the `+N` suffix of `pubspec.yaml`'s `version:`, passed as
-  /// `APP_BUILD_NUMBER` the same way.
-  static const String buildNumber = String.fromEnvironment(
-    'APP_BUILD_NUMBER',
-    defaultValue: '1',
-  );
+  /// App version and build number: see [AppInfo.version].
+  static const String appVersion = AppInfo.version;
+  static const String buildNumber = AppInfo.buildNumber;
 
   /// Both the flag **and** a non-empty DSN are required.
   ///

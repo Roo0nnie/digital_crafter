@@ -183,11 +183,12 @@ There is **no `SENTRY_TRACES_SAMPLE_RATE` define**. `tracesSampleRate` is
 hardcoded to `0.0` in `lib/main.dart` — errors only. Change it there if you want
 mobile tracing; do not expect a variable to exist for it.
 
-The release tag is `mobile@<appVersion>+<buildNumber>`, mirrored manually from
-`pubspec.yaml` into `SentryConstants.appVersion` / `buildNumber` (Dart cannot
-read `pubspec.yaml` at runtime and the app carries no `package_info_plus`
-dependency). **Keep those two constants in sync on every version bump** — a
-stale value only mislabels a release, which is exactly why it is easy to forget.
+The release tag is `mobile@<version>+<buildNumber>`, from `AppInfo.version` /
+`buildNumber` (`lib/core/constants/app_info.dart`). Dart cannot read
+`pubspec.yaml` at runtime, so `scripts/build-release.mjs` passes the pubspec
+version as `APP_VERSION` / `APP_BUILD_NUMBER`. The defaults cover other
+builds, and `test/core/constants/app_info_test.dart` fails until they match
+the pubspec.
 
 ### CI / GitHub (production environment)
 

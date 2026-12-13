@@ -4,6 +4,7 @@ import { z } from "zod"
 import { authSecretSchema } from "@repo/auth/secret-schema"
 
 import { booleanFromEnv, exactlyTrueFromEnv, isApiDocsEnabled } from "@/config/api-docs.config"
+import { appVersionFromEnv, storeUrlFromEnv } from "@/config/mobile-version.config"
 
 export { isApiDocsEnabled }
 
@@ -110,6 +111,17 @@ export const env = createEnv({
 		// OAuth (optional)
 		GOOGLE_CLIENT_ID: z.string().optional(),
 		GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+		// Mobile app version policy, served at GET /v1/mobile/version-policy.
+		// Builds below MIN_VERSION are blocked until updated; builds below
+		// LATEST_VERSION are offered an update. Unset means no policy, and the
+		// app carries on. Raise MIN_VERSION only once that build is live in the store.
+		MOBILE_ANDROID_MIN_VERSION: appVersionFromEnv.optional(),
+		MOBILE_ANDROID_LATEST_VERSION: appVersionFromEnv.optional(),
+		MOBILE_ANDROID_STORE_URL: storeUrlFromEnv.optional(),
+		MOBILE_IOS_MIN_VERSION: appVersionFromEnv.optional(),
+		MOBILE_IOS_LATEST_VERSION: appVersionFromEnv.optional(),
+		MOBILE_IOS_STORE_URL: storeUrlFromEnv.optional(),
 	},
 	runtimeEnv: process.env,
 	// Validation is never skipped merely because CI is set.

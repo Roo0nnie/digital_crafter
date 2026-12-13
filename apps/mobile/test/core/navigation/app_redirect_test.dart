@@ -10,11 +10,13 @@ import 'package:mobile/core/navigation/app_router.dart';
 void main() {
   String? redirect(
     String location, {
+    bool updateRequired = false,
     bool onboardingDone = true,
     bool sessionChecked = true,
     bool authenticated = false,
   }) => appRedirect(
     location: location,
+    updateRequired: updateRequired,
     onboardingDone: onboardingDone,
     sessionChecked: sessionChecked,
     authenticated: authenticated,
@@ -101,6 +103,44 @@ void main() {
     test('a tab detail screen needs a session', () {
       expect(redirect(AppRoutes.changePassword), AppRoutes.login);
       expect(redirect(AppRoutes.changePassword, authenticated: true), isNull);
+    });
+  });
+
+  group('when this build is below the minimum version', () {
+    test('every location goes to the update screen', () {
+      for (final location in [
+        AppRoutes.home,
+        AppRoutes.login,
+        AppRoutes.onboarding,
+        AppRoutes.startup,
+        AppRoutes.resetPassword,
+      ]) {
+        expect(
+          redirect(location, updateRequired: true, authenticated: true),
+          AppRoutes.updateRequired,
+          reason: location,
+        );
+      }
+    });
+
+    test('it outranks onboarding and the session check', () {
+      expect(
+        redirect(
+          AppRoutes.home,
+          updateRequired: true,
+          onboardingDone: false,
+          sessionChecked: false,
+        ),
+        AppRoutes.updateRequired,
+      );
+    });
+
+    test('the update screen stays put', () {
+      expect(redirect(AppRoutes.updateRequired, updateRequired: true), isNull);
+    });
+
+    test('once lifted, the update screen hands back to the usual rules', () {
+      expect(redirect(AppRoutes.updateRequired), AppRoutes.home);
     });
   });
 }

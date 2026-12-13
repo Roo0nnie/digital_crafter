@@ -149,6 +149,21 @@ Why this flow: it ensures dependent workspace packages are built before backend 
 | `EMAIL_VERIFICATION_ENABLED`  | No       | `true`  | Send verification emails on signup             |
 | `EMAIL_VERIFICATION_REQUIRED` | No       | `false` | Enforce email verification before login        |
 
+### Mobile App Version Policy
+
+Served at `GET /api/v1/mobile/version-policy` (public). Unset means no policy.
+
+| Variable                        | Required | Default | Description                                                  |
+| ------------------------------- | -------- | ------- | ------------------------------------------------------------ |
+| `MOBILE_ANDROID_MIN_VERSION`    | No       | —       | Android builds below this (`X.Y.Z`) must update              |
+| `MOBILE_ANDROID_LATEST_VERSION` | No       | —       | Android builds below this are offered an update              |
+| `MOBILE_ANDROID_STORE_URL`      | No       | —       | Play Store listing (`https://`)                              |
+| `MOBILE_IOS_MIN_VERSION`        | No       | —       | iOS builds below this must update                            |
+| `MOBILE_IOS_LATEST_VERSION`     | No       | —       | iOS builds below this are offered an update                  |
+| `MOBILE_IOS_STORE_URL`          | No       | —       | App Store listing (`https://`)                               |
+
+Raise a minimum only once that version is live in the store.
+
 See `.env.example` for reference.
 
 ## Features
@@ -186,6 +201,7 @@ See `.env.example` for reference.
 ## API Endpoints
 
 - **Health**: `GET /api/v1/health` — Returns server status and database connectivity
+- **Mobile version policy**: `GET /api/v1/mobile/version-policy` — Minimum and latest mobile app versions per platform
 - **Docs**: `GET /api/v1/docs` — Interactive API documentation (Scalar)
 - **OpenAPI Spec**: `GET /api/v1/spec.json` — Raw OpenAPI JSON
 

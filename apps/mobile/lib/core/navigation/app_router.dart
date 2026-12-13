@@ -5,6 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:mobile/core/constants/posthog_constants.dart';
 import 'package:mobile/core/constants/sentry_constants.dart';
 import 'package:mobile/core/widgets/startup_screen.dart';
+import 'package:mobile/features/app_update/presentation/providers/update_status_provider.dart';
+import 'package:mobile/features/app_update/presentation/screens/update_required_screen.dart';
+import 'package:mobile/features/app_update/presentation/widgets/update_prompt.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:mobile/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -47,6 +50,9 @@ class AppRoutes {
   /// Shown only until the launch's first session check answers.
   static const startup = '/startup';
 
+  /// Replaces the whole app while this build is below the minimum version.
+  static const updateRequired = '/update-required';
+
   // The four tabs, in bottom-bar order. Each is a branch of the shell route
   // with its own navigator, so a tab keeps its stack when you leave it.
   static const home = '/home';
@@ -61,6 +67,9 @@ class AppRoutes {
 
 /// Where the router sends [location], or `null` to stay.
 ///
+/// [updateRequired] is whether this build is below the backend's minimum
+/// version: it outranks everything, emailed links included.
+///
 /// [sessionChecked] is whether the launch's first session check has answered.
 /// Until it has, signed in and signed out cannot be told apart, so the app
 /// waits on [AppRoutes.startup] instead of guessing /login. Later loading
@@ -68,6 +77,7 @@ class AppRoutes {
 /// on /login showing at once.
 String? appRedirect({
   required String location,
+  required bool updateRequired,
   required bool onboardingDone,
   required bool sessionChecked,
   required bool authenticated,
@@ -78,6 +88,14 @@ String? appRedirect({
       location == AppRoutes.login ||
       location == AppRoutes.register ||
       location == AppRoutes.forgotPassword;
+
+  // Blocked until updated: nothing else opens, and the block lifts by itself
+  // once a check says otherwise.
+  final isOnUpdateRequired = location == AppRoutes.updateRequired;
+  if (updateRequired) {
+    return isOnUpdateRequired ? null : AppRoutes.updateRequired;
+  }
+  if (isOnUpdateRequired) return AppRoutes.home;
 
   // 0. An emailed link works in any state: it needs no session, and sending
   //    it through onboarding or the startup wait would lose its token.
@@ -135,6 +153,9 @@ GoRouter appRouter(Ref ref) {
   ref.listen(hasCompletedOnboardingProvider, (_, _) {
     refreshNotifier.value++;
   });
+  ref.listen(updateRequiredProvider, (_, _) {
+    refreshNotifier.value++;
+  });
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
@@ -151,6 +172,7 @@ GoRouter appRouter(Ref ref) {
       final authState = ref.read(authStateProvider);
       return appRedirect(
         location: state.matchedLocation,
+        updateRequired: ref.read(updateRequiredProvider),
         onboardingDone: ref.read(hasCompletedOnboardingProvider),
         sessionChecked: sessionChecked,
         authenticated: !authState.isLoading && authState.value != null,
@@ -160,6 +182,10 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.startup,
         builder: (context, state) => const StartupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.updateRequired,
+        builder: (context, state) => const UpdateRequiredScreen(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -191,8 +217,10 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(path: '/', redirect: (context, state) => AppRoutes.home),
       StatefulShellRoute.indexedStack(
+        // The optional update offer waits for the signed-in shell, so it never
+        // interrupts sign-in or an emailed link.
         builder: (context, state, navigationShell) =>
-            HomeShell(navigationShell: navigationShell),
+            UpdatePrompt(child: HomeShell(navigationShell: navigationShell)),
         branches: [
           _tab(AppRoutes.home, const DashboardScreen()),
           _tab(AppRoutes.todos, const TodosScreen()),
