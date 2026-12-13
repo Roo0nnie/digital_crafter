@@ -5,6 +5,7 @@ import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
 import 'package:mobile/l10n/l10n.dart';
+import 'package:mobile/shared/widgets/offline_banner.dart';
 
 /// Root widget for the application.
 ///
@@ -32,6 +33,9 @@ class App extends ConsumerWidget {
         theme: light,
         darkTheme: dark,
         routerConfig: router,
+        // Above every route, so each screen gets the offline strip for free.
+        builder: (context, child) =>
+            OfflineBanner(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

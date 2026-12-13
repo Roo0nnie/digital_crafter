@@ -73,6 +73,10 @@ dependencies:
     sdk: flutter
   intl: any
 
+  # Network reachability: the offline banner and retry-on-reconnect
+  # (lib/services/connectivity).
+  connectivity_plus: ^7.3.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

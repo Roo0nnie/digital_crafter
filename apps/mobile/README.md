@@ -25,6 +25,9 @@ lib/
   `account`, `onboarding`) skip `domain/` and `data/`.
 - Every failure is a typed `AppFailure`; screens show
   `context.l10n.failureMessage(error)`, never server text.
+- Offline: a strip shows across the top while the device has no network,
+  and an error view for a connection failure retries by itself when the
+  network returns (`services/connectivity`, `shared/widgets/offline_banner.dart`).
 - Every string the user sees is in `lib/l10n/app_en.arb` and read through
   `context.l10n`. The app follows the device language when an
   `app_<locale>.arb` exists for it; add one to translate.

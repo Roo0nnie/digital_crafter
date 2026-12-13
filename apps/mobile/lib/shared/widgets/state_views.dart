@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/core/error/failure_message.dart';
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:mobile/l10n/l10n.dart';
+import 'package:mobile/shared/widgets/offline_banner.dart';
 
 /// Renders an [AsyncValue] with the app's standard loading, error and empty
 /// states, so every screen shows them the same way.
@@ -75,6 +77,9 @@ class LoadingView extends StatelessWidget {
 ///
 /// Shows [error] through [FailureMessage.failureMessage]: a fixed, translated
 /// sentence per failure type. Never pass a server message or `error.toString()` here.
+///
+/// A connection failure with [onRetry] also retries by itself when the device
+/// comes back online.
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.error, this.title, this.onRetry});
 
@@ -88,7 +93,7 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Center(
+    final view = Center(
       child: Padding(
         padding: AppInsets.screenH,
         child: Column(
@@ -120,6 +125,11 @@ class ErrorView extends StatelessWidget {
         ),
       ),
     );
+
+    final retry = onRetry;
+    final offlineFailure = error is NetworkFailure || error is TimeoutFailure;
+    if (retry == null || !offlineFailure) return view;
+    return RetryOnReconnect(onReconnect: retry, child: view);
   }
 }
 

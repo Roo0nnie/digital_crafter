@@ -46,17 +46,17 @@ a feature, except `core/navigation/`, which composes the screens.
 
 Use **snake_case** for all file names (required by Dart linter):
 
-| Type         | Pattern                               | Example                                     |
-| ------------ | ------------------------------------- | ------------------------------------------- |
-| Screens      | `[name]_screen.dart`                  | `home_screen.dart`, `login_screen.dart`     |
-| Widgets      | `[name]_widget.dart` or `[name].dart` | `user_avatar.dart`, `todo_card.dart`        |
-| Services     | `[name]_service.dart`                 | `auth_service.dart`, `api_service.dart`     |
-| Models       | `[name]_model.dart` or `[name].dart`  | `user_model.dart`, `todo.dart`              |
-| Providers    | `[name]_provider.dart`                | `auth_provider.dart`, `todos_provider.dart` |
+| Type         | Pattern                                                             | Example                                               |
+| ------------ | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| Screens      | `[name]_screen.dart`                                                | `home_screen.dart`, `login_screen.dart`               |
+| Widgets      | `[name]_widget.dart` or `[name].dart`                               | `user_avatar.dart`, `todo_card.dart`                  |
+| Services     | `[name]_service.dart`                                               | `auth_service.dart`, `api_service.dart`               |
+| Models       | `[name]_model.dart` or `[name].dart`                                | `user_model.dart`, `todo.dart`                        |
+| Providers    | `[name]_provider.dart`                                              | `auth_provider.dart`, `todos_provider.dart`           |
 | Repositories | `[name]_repository.dart` (interface), `[name]_repository_impl.dart` | `todos_repository.dart`, `todos_repository_impl.dart` |
-| Data sources | `[name]_remote_data_source.dart`      | `todos_remote_data_source.dart`             |
-| DTOs         | `[name]_dto.dart`                     | `todo_dto.dart`                             |
-| Extensions   | `[type]_extensions.dart`              | `string_extensions.dart`                    |
+| Data sources | `[name]_remote_data_source.dart`                                    | `todos_remote_data_source.dart`                       |
+| DTOs         | `[name]_dto.dart`                                                   | `todo_dto.dart`                                       |
+| Extensions   | `[type]_extensions.dart`                                            | `string_extensions.dart`                              |
 
 ## Class Naming Conventions
 
@@ -234,6 +234,16 @@ go_router, configured in `core/navigation/app_router.dart`.
   Pass it as `extra`. Locations reach logs, and query parameters reach Sentry
   breadcrumbs (scrubbed by `breadcrumb_scrub.dart`, but do not rely on it).
 
+## Offline
+
+- `isOnlineProvider` (`services/connectivity`) says whether the device has a
+  network. It is a hint, not a gate: never block a request on it; a failed
+  request is still a `NetworkFailure`.
+- The offline strip is global (`MaterialApp.builder`); screens add nothing.
+- Give every `AsyncValueView` / `ErrorView` an `onRetry`: connection
+  failures then retry by themselves when the network returns.
+- Caching data for offline use is per feature, not in the template.
+
 ## Localization
 
 Flutter gen-l10n; settings in `apps/mobile/l10n.yaml`.
@@ -312,11 +322,11 @@ spacing checks on the result.
 
 ### Which layers a feature has
 
-| Feature kind | Layers | Example |
-| --- | --- | --- |
-| Owns data from the API | `domain/` + `data/` + `presentation/` | `todos`, `auth` |
-| Only shows other features' data or device preferences | `presentation/` only | `dashboard`, `settings`, `account`, `onboarding` |
-| Has real client-side logic | add `application/` | multi-step checkout, offline sync, pricing rules |
+| Feature kind                                          | Layers                                | Example                                          |
+| ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------ |
+| Owns data from the API                                | `domain/` + `data/` + `presentation/` | `todos`, `auth`                                  |
+| Only shows other features' data or device preferences | `presentation/` only                  | `dashboard`, `settings`, `account`, `onboarding` |
+| Has real client-side logic                            | add `application/`                    | multi-step checkout, offline sync, pricing rules |
 
 - Device preferences (theme, onboarding flag) live in `services/storage/`,
   not in a feature's `data/`.
@@ -330,12 +340,12 @@ spacing checks on the result.
 
 ### Layer rules
 
-| Layer | May import | Must not |
-| --- | --- | --- |
-| `domain/` | `freezed_annotation`, other `domain/` | Flutter, Dio, JSON, `data/`, `presentation/` |
-| `data/` | `domain/`, `services/api`, `core/error` | `presentation/`, widgets |
-| `application/` | `domain/` | `data/` (receives repositories via providers) |
-| `presentation/` | `domain/`, its own repository provider, `shared/`, `core/` | DTOs, data sources, `ApiService` |
+| Layer           | May import                                                 | Must not                                      |
+| --------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| `domain/`       | `freezed_annotation`, other `domain/`                      | Flutter, Dio, JSON, `data/`, `presentation/`  |
+| `data/`         | `domain/`, `services/api`, `core/error`                    | `presentation/`, widgets                      |
+| `application/`  | `domain/`                                                  | `data/` (receives repositories via providers) |
+| `presentation/` | `domain/`, its own repository provider, `shared/`, `core/` | DTOs, data sources, `ApiService`              |
 
 - Entities never carry credentials. `AuthSession` has no token; the token
   stays in `auth/data/`.

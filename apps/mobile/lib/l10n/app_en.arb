@@ -9,6 +9,8 @@
   "@commonErrorTitle": {"description": "Heading of a full-screen error state."},
   "commonLoading": "Loading",
   "@commonLoading": {"description": "Screen reader label of a loading spinner."},
+  "offlineBanner": "You're offline. Some things may not load.",
+  "@offlineBanner": {"description": "Strip across the top of the app while the device has no network."},
   "pageNotFound": "Page not found",
   "@pageNotFound": {"description": "Shown when a link opens a screen that does not exist."},
 
