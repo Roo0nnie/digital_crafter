@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/core/error/failure_message.dart';
 import 'package:mobile/core/navigation/app_router.dart';
@@ -11,6 +12,7 @@ import 'package:mobile/features/auth/presentation/screens/reset_password_screen.
 import 'package:mobile/features/auth/presentation/screens/verify_email_screen.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
+import '../../../../helpers/l10n.dart';
 
 /// The screens emailed links open, and the forgot-password form, against a
 /// fake repository. Routes are the app's own paths; /login is a stand-in.
@@ -52,7 +54,11 @@ Future<FakeAuthRepository> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [authRepositoryProvider.overrideWithValue(repo)],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -120,7 +126,10 @@ void main() {
       await _fillNewPassword(tester);
 
       expect(find.text('Update password'), findsOneWidget);
-      expect(find.text(const NetworkFailure().userMessage), findsOneWidget);
+      expect(
+        find.text(en.failureMessage(const NetworkFailure())),
+        findsOneWidget,
+      );
     });
   });
 

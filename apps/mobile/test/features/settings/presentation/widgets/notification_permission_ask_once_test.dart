@@ -7,6 +7,8 @@ import 'package:mobile/features/settings/presentation/widgets/notification_setti
 import 'package:mobile/services/notifications/notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/l10n.dart';
+
 /// "Ask once, link in settings."
 ///
 /// The plugin opens the OS Settings app whenever it is asked for a permission
@@ -70,7 +72,7 @@ void main() {
   });
 
   Future<void> pumpTile(WidgetTester tester) => tester.pumpWidget(
-    const MaterialApp(home: Scaffold(body: NotificationSettingsTile())),
+    localizedApp(home: const Scaffold(body: NotificationSettingsTile())),
   );
 
   testWidgets('tile shows "Turn on notifications" while permission is off', (

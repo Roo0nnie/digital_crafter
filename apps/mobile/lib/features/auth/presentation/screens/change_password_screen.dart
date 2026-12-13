@@ -7,6 +7,7 @@ import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart'
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 import 'package:mobile/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:mobile/features/auth/presentation/widgets/password_field.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
 
 /// Changes the signed-in user's password. Opens inside the Profile tab
@@ -45,13 +46,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             newPassword: _password.text,
           );
       if (!mounted) return;
-      showAuthMessage(
-        context,
-        'Password changed. Your other devices were signed out.',
-      );
+      showAuthMessage(context, context.l10n.changePasswordDone);
       context.pop();
     } catch (error) {
-      if (mounted) showAuthMessage(context, changePasswordErrorMessage(error));
+      if (mounted) {
+        showAuthMessage(
+          context,
+          changePasswordErrorMessage(context.l10n, error),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -59,8 +62,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(title: Text(l10n.changePasswordTitle)),
       body: SingleChildScrollView(
         padding: AppInsets.screen,
         child: Form(
@@ -70,39 +74,39 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             children: [
               PasswordField(
                 controller: _current,
-                labelText: 'Current password',
+                labelText: l10n.fieldCurrentPassword,
                 autofocus: true,
                 validator: (value) => (value == null || value.isEmpty)
-                    ? 'Please enter your current password'
+                    ? l10n.validationCurrentPasswordRequired
                     : null,
               ),
               const SizedBox(height: AppSpacing.s12),
               PasswordField(
                 controller: _password,
-                labelText: 'New password',
+                labelText: l10n.fieldNewPassword,
                 isNewPassword: true,
-                validator: AuthValidation.password,
+                validator: (value) => AuthValidation.password(l10n, value),
               ),
               const SizedBox(height: AppSpacing.s12),
               PasswordField(
                 controller: _confirm,
-                labelText: 'Confirm new password',
+                labelText: l10n.fieldConfirmNewPassword,
                 isNewPassword: true,
                 textInputAction: TextInputAction.done,
                 validator: (value) =>
-                    AuthValidation.confirmPassword(value, _password.text),
+                    AuthValidation.confirmPassword(l10n, value, _password.text),
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: AppSpacing.label),
               Text(
-                'Changing your password signs you out on every other device.',
+                l10n.changePasswordHint,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.s24),
               AppButton(
                 onPressed: _busy ? null : _submit,
                 isLoading: _busy,
-                child: const Text('Change password'),
+                child: Text(l10n.changePasswordTitle),
               ),
             ],
           ),

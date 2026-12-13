@@ -110,7 +110,7 @@ return AsyncValueView(
 
 Render every `AsyncValue` through `AsyncValueView`
 (`shared/widgets/state_views.dart`) so loading, error and empty look the same
-on every screen. Its `ErrorView` shows only `error.userMessage`.
+on every screen. Its `ErrorView` shows only `context.l10n.failureMessage(error)`.
 
 After changing an annotated file, run
 `dart run build_runner build --delete-conflicting-outputs` and commit the
@@ -126,11 +126,11 @@ type: `NetworkFailure`, `TimeoutFailure`, `UnauthorizedFailure`,
 - `mapDioException` in `failure_mapper.dart` is the **only** code that reads a
   `DioException` or a backend error body. It reads `code`, `details`,
   `X-Request-Id` and `Retry-After`; it ignores the server's `message`.
-- Show errors with `error.userMessage` (`failure_message.dart`). It returns a
+- Show errors with `context.l10n.failureMessage(error)` (`failure_message.dart`). It returns a
   fixed sentence per failure type. **Never** render `error.toString()`,
   `error.message` or any server text: they leak hosts, URLs and internals.
 - A feature that needs different wording switches on the failure first and
-  falls back to `userMessage` (see `auth_error_message.dart`: 401 and 403 share
+  falls back to `failureMessage` (see `auth_error_message.dart`: 401 and 403 share
   one message so the login screen is not an account-enumeration oracle).
 - Use thrown failures, not a `Result`/`Either` type: Riverpod's `AsyncValue`
   already carries the error.
@@ -233,6 +233,25 @@ go_router, configured in `core/navigation/app_router.dart`.
 - **Never put an email, token or other personal data in a URL** you build.
   Pass it as `extra`. Locations reach logs, and query parameters reach Sentry
   breadcrumbs (scrubbed by `breadcrumb_scrub.dart`, but do not rely on it).
+
+## Localization
+
+Flutter gen-l10n; settings in `apps/mobile/l10n.yaml`.
+
+- Every string a user sees comes from `lib/l10n/app_en.arb` through
+  `context.l10n` (`import 'package:mobile/l10n/l10n.dart'`). Add the key
+  with a `description` for translators; `flutter run` or `pub get`
+  regenerates `lib/l10n/gen/` (gitignored).
+- Values go in through placeholders (`l10n.verifyEmailSentTo(email)`),
+  never by joining strings: word order differs between languages.
+- Code without a `BuildContext` takes an `AppLocalizations` parameter
+  (`authErrorMessage(l10n, error)`), or uses `deviceLocalizations()`.
+- Format dates with `MaterialLocalizations.of(context)` or `intl`, never by
+  hand.
+- Tests pump screens with `localizedApp(home: ...)` and assert on
+  `en.<key>` (`test/helpers/l10n.dart`).
+- `test/l10n/` rejects hard-coded widget strings, unused keys, and a
+  locale whose keys or placeholders differ from English.
 
 ## Releases
 

@@ -1,5 +1,6 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Singleton service wrapping [AwesomeNotifications] for local push
@@ -18,14 +19,17 @@ class NotificationService {
   /// Registers the default notification channel. Asks for nothing: see
   /// [requestPermissionIfNeeded].
   Future<void> initialize() async {
+    // Android shows channel names in the system settings. They are set here,
+    // in the device language at registration, and updated on every launch.
+    final l10n = deviceLocalizations();
     await AwesomeNotifications().initialize(
       null, // use default app icon
       [
         NotificationChannel(
           channelGroupKey: 'basic_channel_group',
           channelKey: 'basic_channel',
-          channelName: 'Basic notifications',
-          channelDescription: 'Default notification channel',
+          channelName: l10n.notificationChannelName,
+          channelDescription: l10n.notificationChannelDescription,
           defaultColor: const Color(0xFF9D50DD),
           ledColor: Colors.white,
           importance: NotificationImportance.High,
@@ -34,7 +38,7 @@ class NotificationService {
       channelGroups: [
         NotificationChannelGroup(
           channelGroupKey: 'basic_channel_group',
-          channelGroupName: 'Basic group',
+          channelGroupName: l10n.notificationChannelGroupName,
         ),
       ],
     );

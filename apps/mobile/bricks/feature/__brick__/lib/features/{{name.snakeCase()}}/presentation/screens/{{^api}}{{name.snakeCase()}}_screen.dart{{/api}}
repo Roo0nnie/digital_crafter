@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_styles.dart';
+import 'package:mobile/l10n/l10n.dart';
 
 /// Presentation-only: reads other features' providers or device
 /// preferences, and owns no API data of its own.
@@ -9,7 +10,7 @@ class {{name.pascalCase()}}Screen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('{{name.titleCase()}}')),
+      appBar: AppBar(title: Text(context.l10n.{{name.camelCase()}}Title)),
       body: ListView(padding: AppInsets.screen, children: const []),
     );
   }

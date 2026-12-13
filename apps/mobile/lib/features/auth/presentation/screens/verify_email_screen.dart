@@ -8,6 +8,7 @@ import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 import 'package:mobile/features/auth/presentation/widgets/auth_form_scaffold.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 import 'package:mobile/shared/widgets/state_views.dart';
@@ -66,40 +67,42 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return switch (_outcome) {
       _Outcome.verifying => const Scaffold(body: LoadingView()),
       _Outcome.verified => AuthFormScaffold(
         icon: Icons.verified_outlined,
-        title: 'Email verified',
-        subtitle: 'Your email address is confirmed.',
+        title: l10n.verifyEmailDoneTitle,
+        subtitle: l10n.verifyEmailDoneSubtitle,
         children: [
           // /login sends a signed-in user on to Home.
           AppButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Continue'),
+            child: Text(l10n.commonContinue),
           ),
         ],
       ),
       _Outcome.failed => Scaffold(
         appBar: AppBar(),
         body: ErrorView(
-          title: 'Could not verify your email',
+          title: l10n.verifyEmailFailedTitle,
           error: _error!,
           onRetry: _verify,
         ),
       ),
       _Outcome.invalidLink => AuthFormScaffold(
         icon: Icons.link_off_rounded,
-        title: 'Link expired',
-        subtitle: invalidLinkMessage,
+        title: l10n.linkExpiredTitle,
+        subtitle: l10n.authInvalidLink,
         children: [_ResendForm(email: widget.email)],
       ),
       _Outcome.checkInbox => AuthFormScaffold(
         icon: Icons.mark_email_unread_outlined,
-        title: 'Check your inbox',
-        subtitle: widget.email == null
-            ? 'Open the link we emailed you to verify your address.'
-            : 'We sent a verification link to ${widget.email}.',
+        title: l10n.verifyEmailCheckInboxTitle,
+        subtitle: switch (widget.email) {
+          null => l10n.verifyEmailCheckInbox,
+          final email => l10n.verifyEmailSentTo(email),
+        },
         children: [_ResendForm(email: widget.email)],
       ),
     };
@@ -140,13 +143,12 @@ class _ResendFormState extends ConsumerState<_ResendForm> {
       if (mounted) {
         // Same wording whatever the address's state: it must not reveal
         // whether an account exists or is already verified.
-        showAuthMessage(
-          context,
-          'If that address needs verifying, a new link is on its way.',
-        );
+        showAuthMessage(context, context.l10n.verifyEmailResent);
       }
     } catch (error) {
-      if (mounted) showAuthMessage(context, authErrorMessage(error));
+      if (mounted) {
+        showAuthMessage(context, authErrorMessage(context.l10n, error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -154,6 +156,7 @@ class _ResendFormState extends ConsumerState<_ResendForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -162,12 +165,12 @@ class _ResendFormState extends ConsumerState<_ResendForm> {
             key: _formKey,
             child: AppTextField(
               controller: _email,
-              labelText: 'Email',
+              labelText: l10n.fieldEmail,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.email],
               prefixIcon: const Icon(Icons.email_outlined),
-              validator: AuthValidation.email,
+              validator: (value) => AuthValidation.email(l10n, value),
               onFieldSubmitted: (_) => _resend(),
             ),
           ),
@@ -176,12 +179,12 @@ class _ResendFormState extends ConsumerState<_ResendForm> {
         AppButton(
           onPressed: _busy ? null : _resend,
           isLoading: _busy,
-          child: const Text('Resend verification email'),
+          child: Text(l10n.verifyEmailResendSubmit),
         ),
         const SizedBox(height: AppSpacing.s12),
         AppTextButton(
           onPressed: () => context.go(AppRoutes.login),
-          child: const Text('Back to sign in'),
+          child: Text(l10n.backToSignIn),
         ),
       ],
     );

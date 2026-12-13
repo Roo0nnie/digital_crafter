@@ -4,6 +4,8 @@ import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 
+import '../../../../helpers/l10n.dart';
+
 /// Auth error messages and password rules.
 void main() {
   group('error messages never leak infrastructure', () {
@@ -23,7 +25,10 @@ void main() {
     );
 
     test('a connection failure names no host or port', () {
-      final message = authErrorMessage(dio(DioExceptionType.connectionError));
+      final message = authErrorMessage(
+        en,
+        dio(DioExceptionType.connectionError),
+      );
       expect(message, isNot(contains('internal-api')));
       expect(message, isNot(contains('8443')));
       expect(message, isNot(contains('http')));
@@ -31,6 +36,7 @@ void main() {
 
     test('an arbitrary exception never reaches the user verbatim', () {
       final message = authErrorMessage(
+        en,
         StateError('secret internal detail 0xDEADBEEF'),
       );
       expect(message, isNot(contains('0xDEADBEEF')));
@@ -41,14 +47,14 @@ void main() {
       // A distinct message per case is an account-enumeration oracle, the same
       // reasoning as the reset path.
       expect(
-        authErrorMessage(dio(DioExceptionType.badResponse, status: 401)),
-        authErrorMessage(dio(DioExceptionType.badResponse, status: 403)),
+        authErrorMessage(en, dio(DioExceptionType.badResponse, status: 401)),
+        authErrorMessage(en, dio(DioExceptionType.badResponse, status: 403)),
       );
     });
 
     test('every mapped message is a fixed, human sentence', () {
       for (final type in DioExceptionType.values) {
-        final message = authErrorMessage(dio(type));
+        final message = authErrorMessage(en, dio(type));
         expect(message, isNotEmpty);
         expect(message, isNot(contains('Exception')));
         expect(message, isNot(contains('DioException')));
@@ -62,7 +68,7 @@ void main() {
 
     test('rate limiting is distinguishable, since the user can act on it', () {
       expect(
-        authErrorMessage(dio(DioExceptionType.badResponse, status: 429)),
+        authErrorMessage(en, dio(DioExceptionType.badResponse, status: 429)),
         contains('Too many'),
       );
     });
@@ -74,16 +80,16 @@ void main() {
     });
 
     test('rejects a 7-character password the server would refuse', () {
-      expect(AuthValidation.password('1234567'), isNotNull);
+      expect(AuthValidation.password(en, '1234567'), isNotNull);
     });
 
     test('accepts 8 characters', () {
-      expect(AuthValidation.password('12345678'), isNull);
+      expect(AuthValidation.password(en, '12345678'), isNull);
     });
 
     test('requires a value', () {
-      expect(AuthValidation.password(''), isNotNull);
-      expect(AuthValidation.password(null), isNotNull);
+      expect(AuthValidation.password(en, ''), isNotNull);
+      expect(AuthValidation.password(en, null), isNotNull);
     });
   });
 
@@ -92,10 +98,10 @@ void main() {
 
     test('an unverified sign-in is told so, not "incorrect password"', () {
       expect(isEmailNotVerified(unverified), isTrue);
-      expect(authErrorMessage(unverified), contains('verify your email'));
+      expect(authErrorMessage(en, unverified), contains('verify your email'));
       expect(isEmailNotVerified(const ForbiddenFailure()), isFalse);
       expect(
-        authErrorMessage(const ForbiddenFailure()),
+        authErrorMessage(en, const ForbiddenFailure()),
         'Incorrect email or password.',
       );
     });
@@ -107,7 +113,7 @@ void main() {
         NotFoundFailure(),
       ]) {
         expect(isInvalidLinkFailure(failure), isTrue);
-        expect(authLinkErrorMessage(failure), invalidLinkMessage);
+        expect(authLinkErrorMessage(en, failure), en.authInvalidLink);
       }
     });
 
@@ -120,12 +126,14 @@ void main() {
     test('change password explains a wrong current password', () {
       expect(
         changePasswordErrorMessage(
+          en,
           const ValidationFailure(code: 'INVALID_PASSWORD'),
         ),
         'Your current password is incorrect.',
       );
       expect(
         changePasswordErrorMessage(
+          en,
           const ValidationFailure(code: 'CREDENTIAL_ACCOUNT_NOT_FOUND'),
         ),
         contains('Google'),

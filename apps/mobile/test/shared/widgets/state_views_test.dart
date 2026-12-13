@@ -6,10 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/shared/widgets/state_views.dart';
 
+import '../../helpers/l10n.dart';
+
 /// `AsyncValueView`: the one way screens show loading, error and empty.
 void main() {
   Widget host(AsyncValue<List<int>> value, {VoidCallback? onRetry}) =>
-      MaterialApp(
+      localizedApp(
         home: Scaffold(
           body: AsyncValueView(
             value: value,

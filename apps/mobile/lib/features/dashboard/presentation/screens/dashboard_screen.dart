@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -13,17 +14,16 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
         title: TourItem(
           tabIndex: 0,
           order: 0,
-          title: 'Welcome!',
-          description:
-              'This is your personalized dashboard with a greeting '
-              'and account overview.',
-          child: const Text('Home'),
+          title: l10n.tourDashboardTitle,
+          description: l10n.tourDashboardBody,
+          child: Text(l10n.tabHome),
         ),
       ),
       body: SafeArea(
@@ -36,7 +36,11 @@ class DashboardScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Hello, ${user?.name ?? 'there'}!',
+                    switch (user?.name) {
+                      final String name when name.isNotEmpty =>
+                        l10n.dashboardGreeting(name),
+                      _ => l10n.dashboardGreetingAnonymous,
+                    },
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.9),
@@ -46,7 +50,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
-                    'Welcome to ${AppInfo.name}',
+                    l10n.dashboardWelcome(AppInfo.name),
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       height: 1.47,
@@ -58,8 +62,8 @@ class DashboardScreen extends ConsumerWidget {
               TourItem(
                 tabIndex: 0,
                 order: 1,
-                title: 'Your Email',
-                description: 'View your registered email address here.',
+                title: l10n.tourEmailTitle,
+                description: l10n.tourEmailBody,
                 child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -80,7 +84,7 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
                     title: Text(
-                      'Email',
+                      l10n.fieldEmail,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                         color: theme.colorScheme.onSurface.withValues(
@@ -103,8 +107,8 @@ class DashboardScreen extends ConsumerWidget {
               TourItem(
                 tabIndex: 0,
                 order: 2,
-                title: 'Member Since',
-                description: 'See when you joined the platform.',
+                title: l10n.accountMemberSince,
+                description: l10n.tourMemberSinceBody,
                 child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -125,7 +129,7 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
                     title: Text(
-                      'Member Since',
+                      l10n.accountMemberSince,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                         color: theme.colorScheme.onSurface.withValues(
@@ -135,7 +139,9 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       user?.createdAt != null
-                          ? _formatDate(user!.createdAt!)
+                          ? MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(user!.createdAt!)
                           : '—',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(
@@ -151,9 +157,5 @@ class DashboardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 }

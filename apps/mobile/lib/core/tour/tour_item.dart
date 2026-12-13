@@ -13,8 +13,8 @@ import 'package:mobile/core/tour/tour_provider.dart';
 /// TourItem(
 ///   tabIndex: 0,
 ///   order: 1,
-///   title: 'Welcome!',
-///   description: 'This is the greeting section',
+///   title: context.l10n.tourGreetingTitle,
+///   description: context.l10n.tourGreetingBody,
 ///   child: MyWidget(),
 /// )
 /// ```

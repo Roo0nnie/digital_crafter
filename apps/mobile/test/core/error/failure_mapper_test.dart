@@ -4,6 +4,8 @@ import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/core/error/failure_mapper.dart';
 import 'package:mobile/core/error/failure_message.dart';
 
+import '../../helpers/l10n.dart';
+
 /// `mapDioException`: one typed failure per way a request can fail, and both
 /// backend error shapes read the same way.
 void main() {
@@ -177,7 +179,7 @@ void main() {
 
     test('every failure reads as a fixed sentence', () {
       for (final failure in failures) {
-        final message = failure.userMessage;
+        final message = en.failureMessage(failure);
         expect(message, isNotEmpty);
         expect(message.endsWith('.'), isTrue, reason: '"$message"');
         expect(message, isNot(contains('Failure')));
@@ -196,13 +198,13 @@ void main() {
           },
         ),
       );
-      expect(failure.userMessage, isNot(contains('pg-internal')));
+      expect(en.failureMessage(failure), isNot(contains('pg-internal')));
       expect(failure.toString(), isNot(contains('pg-internal')));
     });
 
     test('anything that is not an AppFailure gets the generic sentence', () {
       expect(
-        StateError('secret 0xDEADBEEF').userMessage,
+        en.failureMessage(StateError('secret 0xDEADBEEF')),
         isNot(contains('0xDEADBEEF')),
       );
     });

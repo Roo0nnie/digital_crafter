@@ -3,7 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:introduction_screen/introduction_screen.dart';
+import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 
 class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
@@ -12,6 +14,7 @@ class OnboardingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return IntroductionScreen(
       globalBackgroundColor: theme.scaffoldBackgroundColor,
@@ -20,33 +23,27 @@ class OnboardingScreen extends ConsumerWidget {
           theme: theme,
           icon: CupertinoIcons.rocket_fill,
           gradientColors: [colorScheme.primary, colorScheme.tertiary],
-          title: 'Welcome to Turbo',
-          body:
-              'Your all-in-one productivity companion.\n'
-              'Manage tasks, stay organized, and get things done.',
+          title: l10n.onboardingWelcomeTitle(AppInfo.name),
+          body: l10n.onboardingWelcomeBody,
         ),
         _buildPage(
           theme: theme,
           icon: CupertinoIcons.checkmark_seal_fill,
           gradientColors: [colorScheme.tertiary, colorScheme.secondary],
-          title: 'Stay Organized',
-          body:
-              'Create, track, and complete todos across\n'
-              'all your devices — seamlessly synced.',
+          title: l10n.onboardingOrganizedTitle,
+          body: l10n.onboardingOrganizedBody,
         ),
         _buildPage(
           theme: theme,
           icon: CupertinoIcons.person_2_fill,
           gradientColors: [colorScheme.secondary, colorScheme.primary],
-          title: 'Secure & Personal',
-          body:
-              'Sign in to keep your data safe and access\n'
-              'it anywhere, anytime.',
+          title: l10n.onboardingSecureTitle,
+          body: l10n.onboardingSecureBody,
         ),
       ],
       showSkipButton: true,
       skip: Text(
-        'Skip',
+        l10n.onboardingSkip,
         style: TextStyle(
           color: colorScheme.onSurface.withValues(alpha: 0.6),
           fontWeight: FontWeight.w500,
@@ -74,9 +71,9 @@ class OnboardingScreen extends ConsumerWidget {
           color: colorScheme.primary,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: const Text(
-          'Start',
-          style: TextStyle(
+        child: Text(
+          l10n.onboardingStart,
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,

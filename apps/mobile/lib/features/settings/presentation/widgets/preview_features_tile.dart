@@ -1,6 +1,7 @@
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/services/analytics/feature_flags.dart';
 import 'package:mobile/shared/widgets/section_header.dart';
 import 'package:mobile/shared/widgets/settings_group.dart';
@@ -24,20 +25,21 @@ class PreviewFeaturesTile extends ConsumerWidget {
         ref.watch(featureFlagProvider(kPreviewFeaturesFlag)).value ?? false;
     if (!enabled) return const SizedBox.shrink();
 
-    return const Column(
+    final l10n = context.l10n;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: 'Preview'),
+        SectionHeader(title: l10n.previewSection),
         SettingsGroup(
           children: [
             ListTile(
-              leading: Icon(Icons.science_outlined),
-              title: Text('Preview features'),
-              subtitle: Text('Enabled for this account'),
+              leading: const Icon(Icons.science_outlined),
+              title: Text(l10n.previewFeaturesTitle),
+              subtitle: Text(l10n.previewFeaturesSubtitle),
             ),
           ],
         ),
-        SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s16),
       ],
     );
   }

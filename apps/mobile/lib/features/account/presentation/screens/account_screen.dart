@@ -6,6 +6,7 @@ import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/account/presentation/widgets/delete_account_tile.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_card.dart';
 import 'package:mobile/shared/widgets/section_header.dart';
 import 'package:mobile/shared/widgets/settings_group.dart';
@@ -17,15 +18,18 @@ class AccountScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    // Dates in the user's locale: 12 Mar 2026, Mar 12, 2026, 2026年3月12日.
+    final dates = MaterialLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: TourItem(
           tabIndex: 2,
           order: 0,
-          title: 'Your Profile',
-          description: 'View and manage your account details here.',
-          child: const Text('Profile'),
+          title: l10n.tourProfileTitle,
+          description: l10n.tourAccountBody,
+          child: Text(l10n.tabProfile),
         ),
       ),
       body: ListView(
@@ -35,10 +39,8 @@ class AccountScreen extends ConsumerWidget {
           TourItem(
             tabIndex: 2,
             order: 1,
-            title: 'Profile Picture',
-            description:
-                'Your avatar is generated from your name initial. '
-                'Tap to customize in a future update.',
+            title: l10n.tourAvatarTitle,
+            description: l10n.tourAvatarBody,
             child: AppCard(
               margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.s24),
@@ -63,7 +65,7 @@ class AccountScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.s16),
                   Text(
-                    user?.name ?? 'Unknown',
+                    user?.name ?? l10n.userUnknown,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.9),
@@ -89,12 +91,12 @@ class AccountScreen extends ConsumerWidget {
           TourItem(
             tabIndex: 2,
             order: 2,
-            title: 'Account Details',
-            description: 'View your account information at a glance.',
+            title: l10n.tourAccountDetailsTitle,
+            description: l10n.tourAccountDetailsBody,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeader(title: 'Account Information'),
+                SectionHeader(title: l10n.accountInformation),
                 SettingsGroup(
                   children: [
                     ListTile(
@@ -102,7 +104,7 @@ class AccountScreen extends ConsumerWidget {
                         Icons.badge_outlined,
                         color: theme.colorScheme.primary,
                       ),
-                      title: const Text('User ID'),
+                      title: Text(l10n.accountUserId),
                       subtitle: Text(
                         user?.id ?? '—',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -116,11 +118,11 @@ class AccountScreen extends ConsumerWidget {
                         Icons.email_outlined,
                         color: theme.colorScheme.primary,
                       ),
-                      title: const Text('Email'),
+                      title: Text(l10n.fieldEmail),
                       subtitle: Text(user?.email ?? '—'),
                       trailing: user?.emailVerified == true
                           ? Chip(
-                              label: const Text('Verified'),
+                              label: Text(l10n.accountEmailVerified),
                               avatar: Icon(
                                 Icons.check_circle,
                                 size: 16,
@@ -134,7 +136,7 @@ class AccountScreen extends ConsumerWidget {
                               ),
                             )
                           : Chip(
-                              label: const Text('Unverified'),
+                              label: Text(l10n.accountEmailUnverified),
                               backgroundColor: theme.colorScheme.errorContainer,
                               side: BorderSide.none,
                               labelStyle: theme.textTheme.labelSmall?.copyWith(
@@ -147,10 +149,10 @@ class AccountScreen extends ConsumerWidget {
                         Icons.calendar_today_outlined,
                         color: theme.colorScheme.primary,
                       ),
-                      title: const Text('Member Since'),
+                      title: Text(l10n.accountMemberSince),
                       subtitle: Text(
                         user?.createdAt != null
-                            ? _formatDate(user!.createdAt!)
+                            ? dates.formatMediumDate(user!.createdAt!)
                             : '—',
                       ),
                     ),
@@ -160,8 +162,10 @@ class AccountScreen extends ConsumerWidget {
                           Icons.update_outlined,
                           color: theme.colorScheme.primary,
                         ),
-                        title: const Text('Last Updated'),
-                        subtitle: Text(_formatDate(user!.updatedAt!)),
+                        title: Text(l10n.accountLastUpdated),
+                        subtitle: Text(
+                          dates.formatMediumDate(user!.updatedAt!),
+                        ),
                       ),
                   ],
                 ),
@@ -173,7 +177,7 @@ class AccountScreen extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionHeader(title: 'Security'),
+              SectionHeader(title: l10n.accountSecurity),
               SettingsGroup(
                 children: [
                   ListTile(
@@ -181,7 +185,7 @@ class AccountScreen extends ConsumerWidget {
                       Icons.password_outlined,
                       color: theme.colorScheme.primary,
                     ),
-                    title: const Text('Change password'),
+                    title: Text(l10n.changePasswordTitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go(AppRoutes.changePassword),
                   ),
@@ -196,18 +200,14 @@ class AccountScreen extends ConsumerWidget {
           // irreversible action on it is not something to highlight.
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              SectionHeader(title: 'Danger Zone'),
-              SettingsGroup(children: [DeleteAccountTile()]),
+            children: [
+              SectionHeader(title: l10n.accountDangerZone),
+              const SettingsGroup(children: [DeleteAccountTile()]),
             ],
           ),
           const SizedBox(height: AppSpacing.s24),
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 }

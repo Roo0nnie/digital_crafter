@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 
 /// A password input with a show/hide toggle.
@@ -46,7 +47,9 @@ class _PasswordFieldState extends State<PasswordField> {
       ],
       prefixIcon: const Icon(Icons.lock_outlined),
       suffixIcon: IconButton(
-        tooltip: _obscure ? 'Show password' : 'Hide password',
+        tooltip: _obscure
+            ? context.l10n.passwordShow
+            : context.l10n.passwordHide,
         icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
         onPressed: () => setState(() => _obscure = !_obscure),
       ),

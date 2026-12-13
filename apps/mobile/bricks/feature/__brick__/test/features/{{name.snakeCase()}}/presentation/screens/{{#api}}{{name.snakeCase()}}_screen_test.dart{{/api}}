@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/error/app_failure.dart';
@@ -7,6 +6,8 @@ import 'package:mobile/features/{{name.snakeCase()}}/data/repositories/{{name.sn
 import 'package:mobile/features/{{name.snakeCase()}}/domain/entities/{{entity.snakeCase()}}.dart';
 import 'package:mobile/features/{{name.snakeCase()}}/domain/repositories/{{name.snakeCase()}}_repository.dart';
 import 'package:mobile/features/{{name.snakeCase()}}/presentation/screens/{{name.snakeCase()}}_screen.dart';
+
+import '../../../../helpers/l10n.dart';
 
 /// A [{{name.pascalCase()}}Repository] with no HTTP: the seam the domain
 /// interface exists for.
@@ -31,7 +32,7 @@ Future<void> _pump(WidgetTester tester, {{name.pascalCase()}}Repository repo) as
   await tester.pumpWidget(
     ProviderScope(
       overrides: [{{name.camelCase()}}RepositoryProvider.overrideWithValue(repo)],
-      child: const MaterialApp(home: {{name.pascalCase()}}Screen()),
+      child: localizedApp(home: const {{name.pascalCase()}}Screen()),
     ),
   );
   await tester.pumpAndSettle();
@@ -52,7 +53,7 @@ void main() {
   testWidgets('shows the empty view when there is nothing', (tester) async {
     await _pump(tester, _Fake{{name.pascalCase()}}Repository());
 
-    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text(en.{{name.camelCase()}}Empty), findsOneWidget);
   });
 
   testWidgets('shows the fixed failure message, not server text', (
@@ -63,6 +64,9 @@ void main() {
       _Fake{{name.pascalCase()}}Repository(failWith: const NetworkFailure()),
     );
 
-    expect(find.text(const NetworkFailure().userMessage), findsOneWidget);
+    expect(
+      find.text(en.failureMessage(const NetworkFailure())),
+      findsOneWidget,
+    );
   });
 }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
 
@@ -43,6 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
 
     final authState = ref.read(authStateProvider);
+    final l10n = context.l10n;
     if (authState.hasError && isEmailNotVerified(authState.error)) {
       await _offerVerification();
     } else if (authState.hasError) {
@@ -51,7 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // Show a fixed, mapped string. Never `toString()`, and never
       // the server's own text — `error.message` embeds the host and port it
       // tried to reach, which then lands in a user's screenshot.
-      final message = authErrorMessage(authState.error);
+      final message = authErrorMessage(l10n, authState.error);
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -61,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.transparent,
             content: AwesomeSnackbarContent(
-              title: 'Sign In Failed',
+              title: l10n.loginFailedTitle,
               message: message,
               contentType: ContentType.failure,
             ),
@@ -76,8 +78,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.transparent,
             content: AwesomeSnackbarContent(
-              title: 'Welcome back!',
-              message: 'You have signed in successfully.',
+              title: l10n.loginSuccessTitle,
+              message: l10n.loginSuccessMessage,
               contentType: ContentType.success,
             ),
           ),
@@ -88,19 +90,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// The password was right but the address is unverified: offer to send
   /// the link again instead of a generic failure.
   Future<void> _offerVerification() async {
+    final l10n = context.l10n;
     final resend = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Verify your email'),
-        content: Text(authErrorMessage(ref.read(authStateProvider).error)),
+        title: Text(l10n.verifyEmailTitle),
+        content: Text(
+          authErrorMessage(l10n, ref.read(authStateProvider).error),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Resend link'),
+            child: Text(l10n.verifyEmailResend),
           ),
         ],
       ),
@@ -117,6 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authStateProvider);
     final isLoading = authState.isLoading;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -136,7 +142,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.s32),
                   Text(
-                    'Welcome Back',
+                    l10n.loginTitle,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.9),
@@ -147,7 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
-                    'Sign in to continue',
+                    l10n.loginSubtitle,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       height: 1.47,
@@ -160,17 +166,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
-                    labelText: 'Email',
+                    labelText: l10n.fieldEmail,
                     prefixIcon: const Icon(Icons.email_outlined),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Email is required';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Enter a valid email';
-                      }
-                      return null;
-                    },
+                    validator: (value) => AuthValidation.email(l10n, value),
                   ),
                   const SizedBox(height: AppSpacing.s12),
                   AppTextField(
@@ -178,9 +176,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
-                    labelText: 'Password',
+                    labelText: l10n.fieldPassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword
+                          ? l10n.passwordShow
+                          : l10n.passwordHide,
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off
@@ -192,36 +193,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         });
                       },
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Password is required';
-                      }
-                      if (value.length < AuthValidation.passwordMinLength) {
-                        return AuthValidation.password(value);
-                      }
-                      return null;
-                    },
+                    validator: (value) => AuthValidation.password(l10n, value),
                     onFieldSubmitted: (_) => _handleSignIn(),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: AppTextButton(
                       onPressed: () => context.push(AppRoutes.forgotPassword),
-                      child: const Text('Forgot password?'),
+                      child: Text(l10n.loginForgotPassword),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s16),
                   AppButton(
                     onPressed: isLoading ? null : _handleSignIn,
                     isLoading: isLoading,
-                    child: const Text('Sign In'),
+                    child: Text(l10n.loginSubmit),
                   ),
                   const SizedBox(height: AppSpacing.s24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account?",
+                        l10n.loginNoAccount,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: theme.colorScheme.onSurface.withValues(
                             alpha: 0.6,
@@ -230,7 +223,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       AppTextButton(
                         onPressed: () => context.push(AppRoutes.register),
-                        child: const Text('Sign Up'),
+                        child: Text(l10n.loginGoToRegister),
                       ),
                     ],
                   ),

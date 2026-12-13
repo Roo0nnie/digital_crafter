@@ -19,6 +19,7 @@ import 'package:mobile/features/settings/presentation/screens/settings_screen.da
 import 'package:mobile/features/todos/presentation/screens/todos_screen.dart';
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:mobile/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -210,8 +211,9 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
     ],
+    // Never shows the location: an unknown link can still carry a token.
     errorBuilder: (context, state) =>
-        Scaffold(body: Center(child: Text('Page not found: ${state.uri}'))),
+        Scaffold(body: Center(child: Text(context.l10n.pageNotFound))),
   );
 
   ref.onDispose(() {

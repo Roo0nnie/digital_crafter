@@ -2,8 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:mobile/core/error/app_failure.dart';
 import 'package:mobile/core/error/failure_mapper.dart';
 import 'package:mobile/core/error/failure_message.dart';
+import 'package:mobile/l10n/l10n.dart';
 
-/// Maps an auth failure to a fixed, user-facing string.
+/// Maps an auth failure to a fixed, user-facing string in the user's language.
 ///
 /// Errors used to be rendered with `error.toString()`, and the Dio branch fell
 /// back to `error.message`, which embeds the host and port it tried to reach.
@@ -16,7 +17,7 @@ import 'package:mobile/core/error/failure_message.dart';
 ///
 /// Only the cases where auth needs different wording from the app-wide
 /// [FailureMessage] are handled here; the rest fall through to it.
-String authErrorMessage(Object? error) {
+String authErrorMessage(AppLocalizations l10n, Object? error) {
   // AuthRepository throws AppFailure, but a raw DioException is still accepted
   // so nothing that reaches this function can bypass the fixed strings.
   final failure = error is DioException ? mapDioException(error) : error;
@@ -24,17 +25,12 @@ String authErrorMessage(Object? error) {
   return switch (failure) {
     // Not an enumeration oracle: Better Auth checks the password before it
     // says the address is unverified, so only the account's owner sees this.
-    ForbiddenFailure(code: emailNotVerifiedCode) =>
-      'Please verify your email before signing in.',
+    ForbiddenFailure(code: emailNotVerifiedCode) => l10n.authEmailNotVerified,
     // Same string for both, and for a missing account: a distinct message per
     // case is an account-enumeration oracle, exactly as in the reset flow.
-    UnauthorizedFailure() ||
-    ForbiddenFailure() => 'Incorrect email or password.',
-    ConflictFailure() => 'That email is already registered.',
-    CancelledFailure() => 'The request was cancelled.',
-    UnknownFailure() => 'Something went wrong. Please try again.',
-    final Object f => f.userMessage,
-    null => 'Something went wrong. Please try again.',
+    UnauthorizedFailure() || ForbiddenFailure() => l10n.authInvalidCredentials,
+    ConflictFailure() => l10n.authEmailTaken,
+    _ => l10n.failureMessage(failure),
   };
 }
 
@@ -60,19 +56,19 @@ bool isInvalidLinkFailure(Object? error) => switch (error) {
   _ => false,
 };
 
-const invalidLinkMessage =
-    'This link is invalid or has expired. Request a new one.';
-
 /// The message for a failed reset-password or verify-email link.
-String authLinkErrorMessage(Object? error) =>
-    isInvalidLinkFailure(error) ? invalidLinkMessage : authErrorMessage(error);
+String authLinkErrorMessage(AppLocalizations l10n, Object? error) =>
+    isInvalidLinkFailure(error)
+    ? l10n.authInvalidLink
+    : authErrorMessage(l10n, error);
 
 /// The message for a failed password change.
-String changePasswordErrorMessage(Object? error) => switch (error) {
-  AppFailure(code: 'INVALID_PASSWORD') => 'Your current password is incorrect.',
-  // Signed up with Google: there is no password to change.
-  AppFailure(code: 'CREDENTIAL_ACCOUNT_NOT_FOUND') =>
-    'This account signs in with Google and has no password to change.',
-  UnauthorizedFailure() => 'Your session has expired. Sign in again.',
-  _ => authErrorMessage(error),
-};
+String changePasswordErrorMessage(AppLocalizations l10n, Object? error) =>
+    switch (error) {
+      AppFailure(code: 'INVALID_PASSWORD') => l10n.authWrongCurrentPassword,
+      // Signed up with Google: there is no password to change.
+      AppFailure(code: 'CREDENTIAL_ACCOUNT_NOT_FOUND') =>
+        l10n.authNoPasswordToChange,
+      UnauthorizedFailure() => l10n.failureUnauthorized,
+      _ => authErrorMessage(l10n, error),
+    };

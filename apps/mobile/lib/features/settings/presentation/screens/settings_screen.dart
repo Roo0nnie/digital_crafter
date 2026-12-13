@@ -11,6 +11,7 @@ import 'package:mobile/features/settings/presentation/widgets/preview_features_t
 import 'package:mobile/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
 import 'package:mobile/core/tour/tour_storage_service.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_card.dart';
 import 'package:mobile/shared/widgets/section_header.dart';
 import 'package:mobile/shared/widgets/settings_group.dart';
@@ -23,17 +24,18 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final themeMode = ref.watch(themeModeProvider);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.tabSettings)),
       body: ListView(
         children: [
           // User info section
           TourItem(
             tabIndex: 3,
             order: 0,
-            title: 'Your Profile',
-            description: 'View your account details at a glance.',
+            title: l10n.tourProfileTitle,
+            description: l10n.tourProfileBody,
             child: AppCard(
               margin: const EdgeInsets.all(AppSpacing.s16),
               padding: const EdgeInsets.all(AppSpacing.s24),
@@ -57,7 +59,7 @@ class SettingsScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.name ?? 'Unknown',
+                          user?.name ?? l10n.userUnknown,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.5,
@@ -85,14 +87,12 @@ class SettingsScreen extends ConsumerWidget {
           TourItem(
             tabIndex: 3,
             order: 1,
-            title: 'Theme Settings',
-            description:
-                'Choose between System, Light, or Dark theme to '
-                'customize your experience.',
+            title: l10n.tourThemeTitle,
+            description: l10n.tourThemeBody,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeader(title: 'Appearance'),
+                SectionHeader(title: l10n.settingsAppearance),
                 SettingsGroup(
                   children: [
                     RadioGroup<ThemeMode>(
@@ -107,16 +107,16 @@ class SettingsScreen extends ConsumerWidget {
                       child: Column(
                         children: [
                           RadioListTile<ThemeMode>(
-                            title: const Text('System'),
-                            subtitle: const Text('Follow device theme'),
+                            title: Text(l10n.themeSystem),
+                            subtitle: Text(l10n.themeSystemHint),
                             value: ThemeMode.system,
                           ),
                           RadioListTile<ThemeMode>(
-                            title: const Text('Light'),
+                            title: Text(l10n.themeLight),
                             value: ThemeMode.light,
                           ),
                           RadioListTile<ThemeMode>(
-                            title: const Text('Dark'),
+                            title: Text(l10n.themeDark),
                             value: ThemeMode.dark,
                           ),
                         ],
@@ -136,18 +136,18 @@ class SettingsScreen extends ConsumerWidget {
           const PreviewFeaturesTile(),
 
           // Actions section
-          const SectionHeader(title: 'Account'),
+          SectionHeader(title: l10n.settingsAccount),
           SettingsGroup(
             children: [
               TourItem(
                 tabIndex: 3,
                 order: 2,
-                title: 'Replay Tour',
-                description: 'Tap here anytime to replay this feature tour.',
+                title: l10n.tourReplayTitle,
+                description: l10n.tourReplayBody,
                 child: ListTile(
                   leading: const Icon(Icons.tour_outlined),
-                  title: const Text('Take a Tour'),
-                  subtitle: const Text('Replay the feature tour'),
+                  title: Text(l10n.settingsTakeTour),
+                  subtitle: Text(l10n.settingsTakeTourHint),
                   trailing: Icon(
                     Icons.chevron_right,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
@@ -163,8 +163,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.replay_outlined),
-                title: const Text('Reset Onboarding'),
-                subtitle: const Text('Show onboarding screens again'),
+                title: Text(l10n.settingsResetOnboarding),
+                subtitle: Text(l10n.settingsResetOnboardingHint),
                 trailing: Icon(
                   Icons.chevron_right,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
@@ -182,8 +182,8 @@ class SettingsScreen extends ConsumerWidget {
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: Colors.transparent,
                           content: AwesomeSnackbarContent(
-                            title: 'Onboarding Reset',
-                            message: 'Restart the app to see onboarding again.',
+                            title: l10n.settingsOnboardingResetTitle,
+                            message: l10n.settingsOnboardingResetMessage,
                             contentType: ContentType.success,
                           ),
                         ),
@@ -194,23 +194,23 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: Icon(Icons.logout, color: theme.colorScheme.error),
                 title: Text(
-                  'Sign Out',
+                  l10n.signOut,
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
                 onTap: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Sign Out'),
-                      content: const Text('Are you sure you want to sign out?'),
+                      title: Text(l10n.signOut),
+                      content: Text(l10n.signOutConfirm),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(ctx).pop(false),
-                          child: const Text('Cancel'),
+                          child: Text(l10n.commonCancel),
                         ),
                         FilledButton(
                           onPressed: () => Navigator.of(ctx).pop(true),
-                          child: const Text('Sign Out'),
+                          child: Text(l10n.signOut),
                         ),
                       ],
                     ),
@@ -218,7 +218,7 @@ class SettingsScreen extends ConsumerWidget {
                   if (confirmed == true) {
                     await ref.read(authStateProvider.notifier).signOut();
                     toastification.show(
-                      title: const Text('Signed out successfully'),
+                      title: Text(l10n.signOutDone),
                       type: ToastificationType.success,
                       autoCloseDuration: const Duration(seconds: 2),
                       style: ToastificationStyle.flat,

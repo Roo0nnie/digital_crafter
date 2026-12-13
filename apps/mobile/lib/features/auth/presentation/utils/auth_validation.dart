@@ -1,4 +1,7 @@
-/// Client-side auth field rules.
+import 'package:mobile/l10n/l10n.dart';
+
+/// Client-side auth field rules. Messages come in the user's language:
+/// `validator: (v) => AuthValidation.password(context.l10n, v)`.
 ///
 /// The login and register forms enforced a 6-character password minimum while
 /// the server requires 8 (`register.schema.ts`). A user could satisfy the form
@@ -15,25 +18,33 @@ class AuthValidation {
   static const int passwordMinLength = 8;
 
   /// Inline error for a password field, or null when acceptable.
-  static String? password(String? value) {
-    if (value == null || value.isEmpty) return 'Please enter your password';
+  static String? password(AppLocalizations l10n, String? value) {
+    if (value == null || value.isEmpty) return l10n.validationPasswordRequired;
     if (value.length < passwordMinLength) {
-      return 'Password must be at least $passwordMinLength characters';
+      return l10n.validationPasswordTooShort(passwordMinLength);
     }
     return null;
   }
 
   /// Inline error for an email field, or null when acceptable.
-  static String? email(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Email is required';
-    if (!value.contains('@')) return 'Enter a valid email';
+  static String? email(AppLocalizations l10n, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.validationEmailRequired;
+    }
+    if (!value.contains('@')) return l10n.validationEmailInvalid;
     return null;
   }
 
   /// Inline error for a "confirm password" field, or null when it matches.
-  static String? confirmPassword(String? value, String password) {
-    if (value == null || value.isEmpty) return 'Please confirm your password';
-    if (value != password) return 'Passwords do not match';
+  static String? confirmPassword(
+    AppLocalizations l10n,
+    String? value,
+    String password,
+  ) {
+    if (value == null || value.isEmpty) {
+      return l10n.validationConfirmPasswordRequired;
+    }
+    if (value != password) return l10n.validationPasswordsDontMatch;
     return null;
   }
 }

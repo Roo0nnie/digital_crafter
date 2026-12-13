@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/navigation/home_shell.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
@@ -56,7 +57,11 @@ Future<GoRouter> _pumpShell(WidgetTester tester) async {
     ProviderScope(
       // Signed out as far as the tour knows, so it does not start.
       overrides: [currentUserProvider.overrideWithValue(null)],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();

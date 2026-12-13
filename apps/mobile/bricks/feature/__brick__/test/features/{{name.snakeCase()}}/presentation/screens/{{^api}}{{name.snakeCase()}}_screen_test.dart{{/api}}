@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/{{name.snakeCase()}}/presentation/screens/{{name.snakeCase()}}_screen.dart';
 
+import '../../../../helpers/l10n.dart';
+
 void main() {
   testWidgets('renders', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: {{name.pascalCase()}}Screen()));
+    await tester.pumpWidget(localizedApp(home: const {{name.pascalCase()}}Screen()));
 
-    expect(find.text('{{name.titleCase()}}'), findsOneWidget);
+    expect(find.text(en.{{name.camelCase()}}Title), findsOneWidget);
   });
 }

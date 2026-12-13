@@ -23,8 +23,11 @@ lib/
 - `features/todos/` is the reference feature; `features/auth/` shows custom
   error handling. Presentation-only features (`dashboard`, `settings`,
   `account`, `onboarding`) skip `domain/` and `data/`.
-- Every failure is a typed `AppFailure`; screens show `error.userMessage`,
-  never server text.
+- Every failure is a typed `AppFailure`; screens show
+  `context.l10n.failureMessage(error)`, never server text.
+- Every string the user sees is in `lib/l10n/app_en.arb` and read through
+  `context.l10n`. The app follows the device language when an
+  `app_<locale>.arb` exists for it; add one to translate.
 - Navigation: go_router with the tabs as shell branches. Auth covers sign-in,
   sign-up, forgot/reset password, email verification, change password and
   account deletion; the emailed links open the app when app links are set up
@@ -33,8 +36,8 @@ lib/
 
 The full rules are in [`.ruler/mobile-rules.md`](../../.ruler/mobile-rules.md)
 and [`.ruler/mobile-spacing.md`](../../.ruler/mobile-spacing.md).
-`test/architecture_test.dart` and `test/core/theme/spacing_guard_test.dart`
-enforce them.
+`test/architecture_test.dart`, `test/core/theme/spacing_guard_test.dart`
+and `test/l10n/` enforce them.
 
 ## New feature
 

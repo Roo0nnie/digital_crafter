@@ -8,6 +8,7 @@ import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart'
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 import 'package:mobile/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:mobile/features/auth/presentation/widgets/password_field.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
 
 /// Sets a new password from the emailed link (`/reset-password?token=`).
@@ -56,7 +57,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       if (isInvalidLinkFailure(error)) {
         setState(() => _outcome = _Outcome.invalidLink);
       } else {
-        showAuthMessage(context, authErrorMessage(error));
+        showAuthMessage(context, authErrorMessage(context.l10n, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -65,33 +66,34 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return switch (_outcome) {
       _Outcome.done => AuthFormScaffold(
         icon: Icons.check_circle_outline,
-        title: 'Password updated',
-        subtitle: 'Sign in with your new password.',
+        title: l10n.resetPasswordDoneTitle,
+        subtitle: l10n.resetPasswordDoneSubtitle,
         children: [
           // /login sends a signed-in user on to Home.
           AppButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Continue'),
+            child: Text(l10n.commonContinue),
           ),
         ],
       ),
       _Outcome.invalidLink => AuthFormScaffold(
         icon: Icons.link_off_rounded,
-        title: 'Link expired',
-        subtitle: invalidLinkMessage,
+        title: l10n.linkExpiredTitle,
+        subtitle: l10n.authInvalidLink,
         children: [
           AppButton(
             onPressed: () => context.go(AppRoutes.forgotPassword),
-            child: const Text('Request a new link'),
+            child: Text(l10n.requestNewLink),
           ),
         ],
       ),
       _Outcome.form => AuthFormScaffold(
         icon: Icons.lock_reset_rounded,
-        title: 'Set a new password',
+        title: l10n.resetPasswordTitle,
         children: [
           Form(
             key: _formKey,
@@ -100,19 +102,22 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               children: [
                 PasswordField(
                   controller: _password,
-                  labelText: 'New password',
+                  labelText: l10n.fieldNewPassword,
                   autofocus: true,
                   isNewPassword: true,
-                  validator: AuthValidation.password,
+                  validator: (value) => AuthValidation.password(l10n, value),
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 PasswordField(
                   controller: _confirm,
-                  labelText: 'Confirm new password',
+                  labelText: l10n.fieldConfirmNewPassword,
                   isNewPassword: true,
                   textInputAction: TextInputAction.done,
-                  validator: (value) =>
-                      AuthValidation.confirmPassword(value, _password.text),
+                  validator: (value) => AuthValidation.confirmPassword(
+                    l10n,
+                    value,
+                    _password.text,
+                  ),
                   onFieldSubmitted: (_) => _submit(),
                 ),
               ],
@@ -122,7 +127,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           AppButton(
             onPressed: _busy ? null : _submit,
             isLoading: _busy,
-            child: const Text('Update password'),
+            child: Text(l10n.resetPasswordSubmit),
           ),
         ],
       ),

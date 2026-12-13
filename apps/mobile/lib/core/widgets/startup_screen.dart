@@ -1,5 +1,6 @@
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/l10n/l10n.dart';
 
 /// Shown only while the launch's first session check runs.
 ///
@@ -29,7 +30,7 @@ class StartupScreen extends StatelessWidget {
               dimension: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                semanticsLabel: 'Loading',
+                semanticsLabel: context.l10n.commonLoading,
                 color: colorScheme.primary,
               ),
             ),

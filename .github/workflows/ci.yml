@@ -479,7 +479,7 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze lib test
-          flutter test test/architecture_test.dart test/core/theme/spacing_guard_test.dart test/features/brick_check_items test/features/brick_check_home
+          flutter test test/architecture_test.dart test/core/theme/spacing_guard_test.dart test/l10n test/features/brick_check_items test/features/brick_check_home
 
   # Compiles the native projects, which nothing above does. The Android build
   # runs on Linux; the iOS one needs macOS (about ten times the runner cost),

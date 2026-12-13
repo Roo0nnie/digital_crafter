@@ -1,5 +1,6 @@
 import 'package:mobile/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/services/notifications/notification_service.dart';
 import 'package:mobile/shared/widgets/section_header.dart';
 import 'package:mobile/shared/widgets/settings_group.dart';
@@ -50,11 +51,12 @@ class _NotificationSettingsTileState extends State<NotificationSettingsTile>
   @override
   Widget build(BuildContext context) {
     if (_allowed) return const SizedBox.shrink();
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Notifications'),
+        SectionHeader(title: l10n.notificationsSection),
         SettingsGroup(
           children: [
             // The group paints a card background; a Material lets the tile's
@@ -63,8 +65,8 @@ class _NotificationSettingsTileState extends State<NotificationSettingsTile>
               type: MaterialType.transparency,
               child: ListTile(
                 leading: const Icon(Icons.notifications_off_outlined),
-                title: const Text('Turn on notifications'),
-                subtitle: const Text('Opens your device settings'),
+                title: Text(l10n.notificationsTurnOn),
+                subtitle: Text(l10n.notificationsTurnOnHint),
                 trailing: Icon(
                   Icons.chevron_right,
                   color: Theme.of(

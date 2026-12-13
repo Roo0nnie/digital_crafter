@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 
 /// The in-app route to permanent account deletion.
@@ -19,6 +20,7 @@ class DeleteAccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return ListTile(
       leading: Icon(
@@ -26,10 +28,10 @@ class DeleteAccountTile extends StatelessWidget {
         color: theme.colorScheme.error,
       ),
       title: Text(
-        'Delete Account',
+        l10n.deleteAccountTitle,
         style: TextStyle(color: theme.colorScheme.error),
       ),
-      subtitle: const Text('Permanently removes your account and its data'),
+      subtitle: Text(l10n.deleteAccountSubtitle),
       onTap: () => showDialog<void>(
         context: context,
         // A stray tap outside must not dismiss a half-typed password; the
@@ -53,7 +55,7 @@ class _DeleteAccountDialog extends ConsumerStatefulWidget {
 class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
   final _password = TextEditingController();
   bool _deleting = false;
-  String? _error;
+  DeleteAccountFailure? _failure;
 
   @override
   void initState() {
@@ -79,26 +81,22 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
   /// without leaving the dialog, "sign in again" is not, and "not enabled" is
   /// an operator's problem that the user can do nothing about. A single
   /// generic failure message would make all three look like the first.
-  static String _messageFor(DeleteAccountFailure failure) {
-    switch (failure) {
-      case DeleteAccountFailure.invalidPassword:
-        return 'That password is incorrect.';
-      case DeleteAccountFailure.noPasswordSet:
-        return 'This account signs in with Google and has no password. '
-            'Sign out, sign in again, then delete without a password.';
-      case DeleteAccountFailure.reauthenticationRequired:
-        return 'For your security, sign in again before deleting your account.';
-      case DeleteAccountFailure.notEnabled:
-        return 'Account deletion is unavailable right now. Please contact support.';
-      case DeleteAccountFailure.unknown:
-        return 'Something went wrong. Please try again.';
-    }
-  }
+  static String _messageFor(
+    AppLocalizations l10n,
+    DeleteAccountFailure failure,
+  ) => switch (failure) {
+    DeleteAccountFailure.invalidPassword => l10n.deleteAccountWrongPassword,
+    DeleteAccountFailure.noPasswordSet => l10n.deleteAccountNoPassword,
+    DeleteAccountFailure.reauthenticationRequired =>
+      l10n.deleteAccountSignInAgain,
+    DeleteAccountFailure.notEnabled => l10n.deleteAccountUnavailable,
+    DeleteAccountFailure.unknown => l10n.failureUnknown,
+  };
 
   Future<void> _submit() async {
     setState(() {
       _deleting = true;
-      _error = null;
+      _failure = null;
     });
 
     try {
@@ -113,13 +111,13 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       if (!mounted) return;
       setState(() {
         _deleting = false;
-        _error = _messageFor(error.failure);
+        _failure = error.failure;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _deleting = false;
-        _error = _messageFor(DeleteAccountFailure.unknown);
+        _failure = DeleteAccountFailure.unknown;
       });
     }
   }
@@ -127,34 +125,31 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return AlertDialog(
-      title: const Text('Delete Account'),
+      title: Text(l10n.deleteAccountTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Says what goes and that it is immediate. Both stores expect the
           // consequence to be stated before the confirming tap, not after.
-          const Text(
-            'This permanently deletes your account, your todos, and your '
-            'sessions on every device. It happens immediately and cannot be '
-            'undone.',
-          ),
+          Text(l10n.deleteAccountWarning),
           const SizedBox(height: AppSpacing.s16),
           AppTextField(
             controller: _password,
-            labelText: 'Password',
+            labelText: l10n.fieldPassword,
             obscureText: true,
             autofocus: true,
             autofillHints: const [AutofillHints.password],
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _deleting ? null : _submit(),
           ),
-          if (_error != null) ...[
+          if (_failure case final failure?) ...[
             const SizedBox(height: AppSpacing.s12),
             Text(
-              _error!,
+              _messageFor(l10n, failure),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -165,7 +160,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       actions: [
         TextButton(
           onPressed: _deleting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           // Disabled on an empty field rather than submitting and letting the
@@ -183,7 +178,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
                   width: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Delete Account'),
+              : Text(l10n.deleteAccountTitle),
         ),
       ],
     );

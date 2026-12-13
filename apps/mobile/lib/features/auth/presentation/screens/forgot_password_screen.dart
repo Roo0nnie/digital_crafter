@@ -7,6 +7,7 @@ import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart
 import 'package:mobile/features/auth/presentation/utils/auth_error_message.dart';
 import 'package:mobile/features/auth/presentation/utils/auth_validation.dart';
 import 'package:mobile/features/auth/presentation/widgets/auth_form_scaffold.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/app_button.dart';
 import 'package:mobile/shared/widgets/app_text_field.dart';
 
@@ -43,7 +44,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           .requestPasswordReset(email: _email.text.trim());
       if (mounted) setState(() => _sent = true);
     } catch (error) {
-      if (mounted) showAuthMessage(context, authErrorMessage(error));
+      if (mounted) {
+        showAuthMessage(context, authErrorMessage(context.l10n, error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -51,17 +54,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (_sent) {
       return AuthFormScaffold(
         icon: Icons.mark_email_read_outlined,
-        title: 'Check your email',
-        subtitle:
-            'If an account exists for ${_email.text.trim()}, we sent a link '
-            'to reset your password.',
+        title: l10n.checkEmailTitle,
+        subtitle: l10n.forgotPasswordSent(_email.text.trim()),
         children: [
           AppButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Back to sign in'),
+            child: Text(l10n.backToSignIn),
           ),
         ],
       );
@@ -69,20 +71,20 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return AuthFormScaffold(
       icon: Icons.lock_reset_rounded,
-      title: 'Forgot password?',
-      subtitle: "Enter your email and we'll send you a link to reset it.",
+      title: l10n.forgotPasswordTitle,
+      subtitle: l10n.forgotPasswordSubtitle,
       children: [
         Form(
           key: _formKey,
           child: AppTextField(
             controller: _email,
-            labelText: 'Email',
+            labelText: l10n.fieldEmail,
             autofocus: true,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],
             prefixIcon: const Icon(Icons.email_outlined),
-            validator: AuthValidation.email,
+            validator: (value) => AuthValidation.email(l10n, value),
             onFieldSubmitted: (_) => _submit(),
           ),
         ),
@@ -90,7 +92,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         AppButton(
           onPressed: _busy ? null : _submit,
           isLoading: _busy,
-          child: const Text('Send reset link'),
+          child: Text(l10n.forgotPasswordSubmit),
         ),
       ],
     );

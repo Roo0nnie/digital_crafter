@@ -4,6 +4,7 @@ import 'package:toastification/toastification.dart';
 import 'package:mobile/core/constants/app_info.dart';
 import 'package:mobile/core/navigation/app_router.dart';
 import 'package:mobile/core/theme/theme_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 
 /// Root widget for the application.
 ///
@@ -23,6 +24,9 @@ class App extends ConsumerWidget {
     return ToastificationWrapper(
       child: MaterialApp.router(
         title: AppInfo.name,
+        // The device language when it is supported, English otherwise.
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         themeMode: mode,
         theme: light,

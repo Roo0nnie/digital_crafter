@@ -1,0 +1,14 @@
+# flutter gen-l10n settings. Strings live in lib/l10n/app_<locale>.arb;
+# app_en.arb is the template every other locale is checked against
+# (test/l10n/arb_test.dart). Generated code goes to lib/l10n/gen, which is
+# gitignored: `flutter pub get`, `flutter run` and every build regenerate it
+# (pubspec `generate: true`), so it can never be stale.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# AppLocalizations.of(context) is non-null: the delegate is always installed.
+nullable-getter: false
+# Every key needs a description, so translators know where a string appears.
+required-resource-attributes: true

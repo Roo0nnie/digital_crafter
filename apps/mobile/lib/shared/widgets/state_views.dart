@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/error/failure_message.dart';
 import 'package:mobile/core/theme/app_styles.dart';
+import 'package:mobile/l10n/l10n.dart';
 
 /// Renders an [AsyncValue] with the app's standard loading, error and empty
 /// states, so every screen shows them the same way.
@@ -11,7 +12,7 @@ import 'package:mobile/core/theme/app_styles.dart';
 ///   value: ref.watch(todosListProvider),
 ///   onRetry: () => ref.invalidate(todosListProvider),
 ///   isEmpty: (todos) => todos.isEmpty,
-///   empty: const EmptyView(icon: Icons.checklist_rounded, title: 'No tasks yet'),
+///   empty: EmptyView(icon: Icons.checklist_rounded, title: context.l10n.todosEmpty),
 ///   data: (todos) => TodoList(todos: todos),
 /// )
 /// ```
@@ -27,7 +28,7 @@ class AsyncValueView<T> extends StatelessWidget {
     this.onRetry,
     this.isEmpty,
     this.empty,
-    this.errorTitle = 'Something went wrong',
+    this.errorTitle,
   });
 
   final AsyncValue<T> value;
@@ -40,7 +41,8 @@ class AsyncValueView<T> extends StatelessWidget {
   final bool Function(T data)? isEmpty;
   final Widget? empty;
 
-  final String errorTitle;
+  /// Defaults to the generic error heading.
+  final String? errorTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -71,23 +73,21 @@ class LoadingView extends StatelessWidget {
 
 /// Full-area error state.
 ///
-/// Shows [error] through [FailureMessage.userMessage]: a fixed sentence per
-/// failure type. Never pass a server message or `error.toString()` here.
+/// Shows [error] through [FailureMessage.failureMessage]: a fixed, translated
+/// sentence per failure type. Never pass a server message or `error.toString()` here.
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.error,
-    this.title = 'Something went wrong',
-    this.onRetry,
-  });
+  const ErrorView({super.key, required this.error, this.title, this.onRetry});
 
   final Object error;
-  final String title;
+
+  /// Defaults to the generic error heading.
+  final String? title;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: AppInsets.screenH,
@@ -97,13 +97,13 @@ class ErrorView extends StatelessWidget {
             Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
             const SizedBox(height: AppSpacing.group),
             Text(
-              title,
+              title ?? l10n.commonErrorTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.label),
             Text(
-              error.userMessage,
+              l10n.failureMessage(error),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -113,7 +113,7 @@ class ErrorView extends StatelessWidget {
               const SizedBox(height: AppSpacing.group),
               FilledButton.tonal(
                 onPressed: onRetry,
-                child: const Text('Retry'),
+                child: Text(l10n.commonRetry),
               ),
             ],
           ],

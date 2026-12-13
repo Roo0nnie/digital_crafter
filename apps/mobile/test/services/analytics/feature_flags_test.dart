@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/settings/presentation/widgets/preview_features_tile.dart';
 import 'package:mobile/services/analytics/feature_flags.dart';
 
+import '../../helpers/l10n.dart';
+
 /// Feature flags read as off unless PostHog positively says on.
 ///
 /// `PosthogConstants` is compile-time disabled under `flutter test`, so the
@@ -51,7 +53,7 @@ void main() {
             'mobile-preview',
           ).overrideWith((ref) async => enabled),
         ],
-        child: const MaterialApp(home: Scaffold(body: PreviewFeaturesTile())),
+        child: localizedApp(home: const Scaffold(body: PreviewFeaturesTile())),
       ),
     );
     await tester.pumpAndSettle();

@@ -24,11 +24,15 @@ Run `mason make feature` with no flags to be prompted instead.
 | `entity` | The thing the feature owns, singular: `order`. Unused when `api` is false |
 | `api` | `true`: the feature owns API data and gets `domain/`, `data/` and `presentation/`. `false`: presentation only |
 
-After generating, the hook formats the new folders and prints what is left:
+After generating, the hook adds the screen's strings to
+`lib/l10n/app_en.arb` (`<name>Title`, plus `<name>Empty` with `--api true`),
+regenerates the localizations, formats the new folders and prints what is
+left:
 
 1. Run `build_runner` (freezed, json_serializable, Riverpod).
 2. Add a route for the screen in `lib/core/navigation/app_router.dart`.
-3. Replace the placeholder `id` / `name` / `createdAt` fields on the entity
+3. Reword the new strings, and add them to every other `app_*.arb`.
+4. Replace the placeholder `id` / `name` / `createdAt` fields on the entity
    and the DTO with the real ones, and check the endpoint in the remote data
    source against the contract in `packages/contracts`. The endpoint defaults
    to `<versionedUrl>/<name in kebab-case>`.

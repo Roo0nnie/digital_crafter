@@ -5,6 +5,7 @@ import 'package:mobile/core/tour/tour_item.dart';
 import 'package:mobile/core/tour/tour_provider.dart';
 import 'package:mobile/core/tour/tour_storage_service.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/services/analytics/analytics_screens.dart';
 import 'package:showcaseview/showcaseview.dart';
 
@@ -125,6 +126,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
 
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     // Back on another tab's first screen returns to Home before leaving the
     // app. A tab's own stack pops first: its navigator handles back before
@@ -139,8 +141,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         bottomNavigationBar: TourItem(
           tabIndex: null,
           order: 999,
-          title: 'Navigation',
-          description: 'Switch between Home, Todos, Profile and Settings',
+          title: l10n.tourNavigationTitle,
+          description: l10n.tourNavigationBody,
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
@@ -154,26 +156,26 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               selectedIndex: _shell.currentIndex,
               onDestinationSelected: _goTab,
               backgroundColor: theme.colorScheme.surface,
-              destinations: const [
+              destinations: [
                 NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home',
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home),
+                  label: l10n.tabHome,
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.checklist_outlined),
-                  selectedIcon: Icon(Icons.checklist),
-                  label: 'Todos',
+                  icon: const Icon(Icons.checklist_outlined),
+                  selectedIcon: const Icon(Icons.checklist),
+                  label: l10n.tabTodos,
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.person_outlined),
-                  selectedIcon: Icon(Icons.person),
-                  label: 'Profile',
+                  icon: const Icon(Icons.person_outlined),
+                  selectedIcon: const Icon(Icons.person),
+                  label: l10n.tabProfile,
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: 'Settings',
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: l10n.tabSettings,
                 ),
               ],
             ),
