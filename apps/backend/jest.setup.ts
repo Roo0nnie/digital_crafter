@@ -2,6 +2,8 @@ import { existsSync } from "node:fs"
 import { resolve } from "node:path"
 import { config as loadEnv } from "dotenv"
 
+import { AUTH_SECRET_MIN_LENGTH, isPlaceholderSecret } from "@repo/auth/secret-schema"
+
 /**
  * Environment for the backend test suite.
  *
@@ -29,6 +31,15 @@ const fallbacks: Record<string, string> = {
 
 for (const [key, value] of Object.entries(fallbacks)) {
 	process.env[key] ??= value
+}
+
+// A developer's `.env` often still holds the template placeholder for the auth
+// secret. It is loaded above and would win over the fallback, then fail env
+// validation in every spec. Tests never need the real secret, so replace an
+// unusable one with the fallback.
+const authSecret = process.env.BETTER_AUTH_SECRET ?? ""
+if (authSecret.length < AUTH_SECRET_MIN_LENGTH || isPlaceholderSecret(authSecret)) {
+	process.env.BETTER_AUTH_SECRET = fallbacks.BETTER_AUTH_SECRET
 }
 
 // Guard against a stale build being picked up instead of source.
