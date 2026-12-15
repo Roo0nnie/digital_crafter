@@ -282,8 +282,8 @@ export class RbacAdminService {
 	 *
 	 * `includeDirectory` decides whether email addresses are returned. Holding
 	 * `users:read` used to yield the complete email directory, so granting
-	 * someone support-ticket triage (also on `users:read`) handed them
-	 * every address as a side effect.
+	 * someone operational read access handed them every address as a side
+	 * effect.
 	 *
 	 * The design call: the endpoint OMITS the emails rather than returning 403.
 	 * A 403 would break the user-management screen entirely for triage staff

@@ -148,7 +148,7 @@ describe("resolveDbReadiness", () => {
 	it("does not turn a probe error into a skip", async () => {
 		const database = scripted([[], new Error("probe sql failed")])
 
-		await expect(resolveDbReadiness(database, ["todos"])).rejects.toThrow("probe sql failed")
+		await expect(resolveDbReadiness(database, ["users"])).rejects.toThrow("probe sql failed")
 	})
 
 	it("refuses a relation name that is not a plain identifier", async () => {

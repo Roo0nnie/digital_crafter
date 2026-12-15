@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { type PermissionName } from "@repo/contracts"
+
 import { canAccess, permissionAvailability, type AccessProfile } from "./access"
 import { getAccessibleNavItems, getDashboardRouteTitle, navItems } from "./nav-items"
 
@@ -21,13 +23,18 @@ describe("canAccess", () => {
 
 	it("allows exact permission matches", () => {
 		expect(
-			canAccess({ roles: [], permissions: ["posts:read"] }, { requiredPermission: "posts:read" })
+			canAccess({ roles: [], permissions: ["users:read"] }, { requiredPermission: "users:read" })
 		).toBe(true)
 	})
 
 	it("allows resource wildcard permission matches", () => {
+		// No catalog entry is a wildcard today, but the convention is part of the
+		// access contract: `users:*` must satisfy any `users:<action>`.
 		expect(
-			canAccess({ roles: [], permissions: ["posts:*"] }, { requiredPermission: "posts:delete" })
+			canAccess(
+				{ roles: [], permissions: ["users:*" as PermissionName] },
+				{ requiredPermission: "users:read-directory" }
+			)
 		).toBe(true)
 	})
 
@@ -57,7 +64,7 @@ describe("permissionAvailability", () => {
 		expect(
 			permissionAvailability(
 				{ status: "error", roles: [], permissions: [] },
-				{ requiredPermission: "posts:create" }
+				{ requiredPermission: "users:manage" }
 			)
 		).toBe("unavailable")
 	})
@@ -66,7 +73,7 @@ describe("permissionAvailability", () => {
 		expect(
 			permissionAvailability(
 				{ status: "loaded", roles: [], permissions: [] },
-				{ requiredPermission: "posts:create" }
+				{ requiredPermission: "users:manage" }
 			)
 		).toBe("denied")
 	})
@@ -74,8 +81,8 @@ describe("permissionAvailability", () => {
 	it("allows a loaded profile that holds the permission", () => {
 		expect(
 			permissionAvailability(
-				{ status: "loaded", roles: [], permissions: ["posts:create"] },
-				{ requiredPermission: "posts:create" }
+				{ status: "loaded", roles: [], permissions: ["users:manage"] },
+				{ requiredPermission: "users:manage" }
 			)
 		).toBe("allowed")
 	})
@@ -86,12 +93,6 @@ describe("navItems", () => {
 		expect(navItems).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ label: "Dashboard", href: "/dashboard" }),
-				expect.objectContaining({ label: "Submit Ticket", href: "/submit-ticket" }),
-				expect.objectContaining({
-					label: "Todos / Posts",
-					href: "/todos",
-					requiredPermission: "posts:read",
-				}),
 				expect.objectContaining({
 					label: "User Management",
 					href: "/user-management",
@@ -103,14 +104,7 @@ describe("navItems", () => {
 	})
 
 	it("filters visible items from the shared access helper", () => {
-		expect(getAccessibleNavItems(noAccess).map(item => item.label)).toEqual([
-			"Dashboard",
-			"Submit Ticket",
-		])
-
-		expect(
-			getAccessibleNavItems({ roles: [], permissions: ["posts:*"] }).map(item => item.label)
-		).toContain("Todos / Posts")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).toEqual(["Dashboard"])
 
 		expect(
 			getAccessibleNavItems({ roles: [], permissions: ["users:read"] }).map(item => item.label)
@@ -118,13 +112,11 @@ describe("navItems", () => {
 
 		expect(
 			getAccessibleNavItems({ roles: ["Admin"], permissions: [] }).map(item => item.label)
-		).toEqual(["Dashboard", "Submit Ticket", "Todos / Posts", "User Management"])
+		).toEqual(["Dashboard", "User Management"])
 	})
 
 	it("resolves mobile header titles from dashboard routes", () => {
 		expect(getDashboardRouteTitle("/dashboard")).toBe("Dashboard")
-		expect(getDashboardRouteTitle("/submit-ticket")).toBe("Submit Ticket")
-		expect(getDashboardRouteTitle("/todos")).toBe("Todos / Posts")
 		expect(getDashboardRouteTitle("/user-management")).toBe("User Management")
 		expect(getDashboardRouteTitle("/account")).toBe("Account")
 	})

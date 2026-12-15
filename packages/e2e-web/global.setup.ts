@@ -42,9 +42,9 @@ setup("authenticate", async ({ page }) => {
 /**
  * The seeded admin's session, for tests whose screen is permission-gated.
  *
- * userA above holds no role, so a create form gated on `posts:create` is
- * correctly hidden from them — tests needing one were waiting on an input RBAC
- * was right to hide. Establishing the admin session once here, rather than
+ * userA above holds no role, so a permission-gated screen such as
+ * `/user-management` is correctly hidden from them — tests needing one would
+ * wait on content RBAC is right to hide. Establishing the admin session once here, rather than
  * signing in inside each such test, keeps the number of auth requests flat:
  * Better Auth rate-limits per path, and a per-test sign-in makes the suite
  * slower and less reliable the more of these tests exist.

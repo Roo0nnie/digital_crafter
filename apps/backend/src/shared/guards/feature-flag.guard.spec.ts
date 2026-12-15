@@ -46,15 +46,13 @@ describe("FeatureFlagGuard", () => {
 	it("allows when the flag is on for the signed-in user", async () => {
 		const isEnabled = jest.fn().mockResolvedValue(true)
 
-		await expect(guardWith(isEnabled).canActivate(contextFor("template-preview"))).resolves.toBe(
-			true
-		)
+		await expect(guardWith(isEnabled).canActivate(contextFor("example-flag"))).resolves.toBe(true)
 	})
 
 	it("answers 404 when the flag is off, so a disabled feature looks absent", async () => {
 		const isEnabled = jest.fn().mockResolvedValue(false)
 
-		await expect(guardWith(isEnabled).canActivate(contextFor("template-preview"))).rejects.toThrow(
+		await expect(guardWith(isEnabled).canActivate(contextFor("example-flag"))).rejects.toThrow(
 			NotFoundException
 		)
 	})
@@ -62,8 +60,8 @@ describe("FeatureFlagGuard", () => {
 	it("evaluates the flag for the session's user id", async () => {
 		const isEnabled = jest.fn().mockResolvedValue(true)
 
-		await guardWith(isEnabled).canActivate(contextFor("template-preview", "user-42"))
+		await guardWith(isEnabled).canActivate(contextFor("example-flag", "user-42"))
 
-		expect(isEnabled).toHaveBeenCalledWith("template-preview", "user-42")
+		expect(isEnabled).toHaveBeenCalledWith("example-flag", "user-42")
 	})
 })

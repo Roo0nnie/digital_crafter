@@ -215,7 +215,7 @@ describe("flushPersistedQueryCache", () => {
 	it("writes one identity-scoped snapshot the restore path can read", async () => {
 		writeCacheIdentity("user-a")
 		const client = getQueryClient()
-		client.setQueryData(["todos"], [{ title: "buy milk" }])
+		client.setQueryData(["items"], [{ title: "buy milk" }])
 		client.setQueryData(["session"], { email: "admin@turbo-template.local" })
 		client.setQueryData(["rbac", "users"], [{ email: "hidden@example.com" }])
 
@@ -239,7 +239,7 @@ describe("flushPersistedQueryCache", () => {
 		expect(parsed.timestamp).toBeGreaterThan(0)
 
 		const roots = parsed.clientState.queries.map(query => query.queryKey[0])
-		expect(roots).toContain("todos")
+		expect(roots).toContain("items")
 		expect(roots).not.toContain("session")
 		expect(roots).not.toContain("rbac")
 		expect(raw).toContain("buy milk")
@@ -267,11 +267,11 @@ describe("flushPersistedQueryCache", () => {
 						state: { isPaused: true, variables: { title: "offline edit" } },
 					},
 				],
-				queries: [{ queryKey: ["todos"], state: { data: [{ title: "saved" }] } }],
+				queries: [{ queryKey: ["items"], state: { data: [{ title: "saved" }] } }],
 			},
 		})
 		await storage.setItem(PERSISTED_CACHE_KEY_PREFIX, stored)
-		getQueryClient().setQueryData(["todos"], [{ title: "empty client" }])
+		getQueryClient().setQueryData(["items"], [{ title: "empty client" }])
 		markPersistedCacheRestoring()
 
 		await flushPersistedQueryCache()
@@ -316,7 +316,7 @@ describe("flushPersistedQueryCache", () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
 		const log = vi.spyOn(console, "log").mockImplementation(() => {})
 		failures.set = 1
-		getQueryClient().setQueryData(["todos"], [{ title: "buy milk" }])
+		getQueryClient().setQueryData(["items"], [{ title: "buy milk" }])
 
 		await expect(flushPersistedQueryCache()).resolves.toBeUndefined()
 

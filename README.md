@@ -100,7 +100,7 @@ Develop from [Quick Start](#quick-start). Open pull requests against `dev`. Keep
 
 ## Coverage thresholds are a floor
 
-These coverage numbers are the minimum for the scaffold. In your real project, raise them as you add tested features following the template's patterns — never lower them. Example modules (todo/notes) are excluded from coverage because you'll replace them. See `docs/QA-SETUP-CHANGES.md` for the full table.
+These coverage numbers are the minimum for the scaffold. In your real project, raise them as you add tested features following the template's patterns — never lower them. See `docs/QA-SETUP-CHANGES.md` for the full table.
 
 ### Run on a single port (Docker + Nginx)
 
@@ -749,10 +749,10 @@ This avoids cases where a backend-only build misses required workspace package b
 // Auth configuration
 import { auth } from "@repo/auth"
 // API contracts & DTOs
-import { CreateTodoDto, TodoSchema } from "@repo/contracts"
+import { MePermissionsSchema, v1Contract } from "@repo/contracts"
 // Database client & schema
 import { db } from "@repo/db"
-import { todos, users } from "@repo/db/schema"
+import { users } from "@repo/db/schema"
 ```
 
 ## Deployment

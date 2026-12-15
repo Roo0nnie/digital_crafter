@@ -83,7 +83,7 @@ const COLLECTED = [
 		shared: "Nobody",
 	},
 	{
-		data: "Content you create (todos, support tickets)",
+		data: "Content you create",
 		why: "To provide the service",
 		shared: "Nobody outside [COMPANY LEGAL NAME]",
 	},

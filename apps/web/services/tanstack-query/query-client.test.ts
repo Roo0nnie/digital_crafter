@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { NON_PERSISTED_QUERY_ROOTS, shouldDehydrateQuery, shouldPersistQuery } from "./query-client"
 
 // The `session` and `rbac` roots (the full user directory, emails included)
-// must never be written to IndexedDB, while offline-first roots like todos must
+// must never be written to IndexedDB, while offline-first application roots must
 // still persist or the PWA loses its offline reads.
 
 interface QueryState {
@@ -40,12 +40,12 @@ describe("shouldPersistQuery", () => {
 	})
 
 	it("still persists offline-first application data", () => {
-		expect(shouldPersistQuery(query(orpcKey("example", "todo", "list")))).toBe(true)
-		expect(shouldPersistQuery(query(["todos"]))).toBe(true)
+		expect(shouldPersistQuery(query(orpcKey("items", "list")))).toBe(true)
+		expect(shouldPersistQuery(query(["items"]))).toBe(true)
 	})
 
 	it("keeps persisting pending queries so offline reads survive a reload", () => {
-		expect(shouldPersistQuery(query(orpcKey("example", "todo", "list"), pending))).toBe(true)
+		expect(shouldPersistQuery(query(orpcKey("items", "list"), pending))).toBe(true)
 	})
 
 	it("tolerates an empty or non-string key without persisting by accident", () => {

@@ -43,22 +43,15 @@ export type RoleName = z.infer<typeof RoleNameSchema>
  * `posts:edit`, or `posts:delete`.
  */
 export const PERMISSION_NAMES = [
-	// Granular post actions
-	"posts:read",
-	"posts:create",
-	"posts:edit",
-	"posts:delete",
-	// Wildcard: grants all actions on the `posts` resource (resource:* convention)
-	"posts:*",
 	// User management actions
 	"users:read",
 	"users:manage",
 	// Directory PII is split from `users:read`.
 	//
 	// `users:read` grants operational reads — the user list with names and
-	// roles, and support-ticket triage. It used to also yield every
-	// email address, so granting someone ticket triage handed them the complete
-	// email directory as a side effect.
+	// roles. It used to also yield every email address, so granting someone
+	// operational access handed them the complete email directory as a side
+	// effect.
 	//
 	// Note the naming: `users:read-directory` is deliberately NOT
 	// `users:directory-read`, because the wildcard convention above matches on

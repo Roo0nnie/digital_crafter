@@ -32,16 +32,10 @@ apps/backend/src/
 ├── modules/                 # Feature modules by API version
 │   └── v1/
 │       ├── v1.module.ts
-│       ├── health/
-│       │   ├── health.module.ts
-│       │   ├── health.controller.ts
-│       │   └── health.service.ts
-│       └── examples/
-│           └── todos/
-│               ├── todos.module.ts
-│               ├── todos.controller.ts
-│               ├── todos.service.ts
-│               └── todos.controller.spec.ts
+│       └── health/
+│           ├── health.module.ts
+│           ├── health.controller.ts
+│           └── health.service.ts
 └── utils/                   # Pure utility functions
     └── openapi.ts
 ```

@@ -67,9 +67,9 @@ describe("createPosthogClient", () => {
 
 		const sent = builtWith().options.before_send({
 			event: "x",
-			properties: { email: "a@b.c", route: "/todos" },
+			properties: { email: "a@b.c", route: "/dashboard" },
 		})
 
-		expect(sent).toEqual({ event: "x", properties: { route: "/todos" } })
+		expect(sent).toEqual({ event: "x", properties: { route: "/dashboard" } })
 	})
 })

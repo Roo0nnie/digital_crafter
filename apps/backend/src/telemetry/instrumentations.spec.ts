@@ -33,7 +33,7 @@ describe("ownInstrumentations", () => {
 
 		expect(ignore?.({ url: "/api/v1/health" } as IncomingMessage)).toBe(true)
 		expect(ignore?.({ url: "/api/v1/health?probe=lb" } as IncomingMessage)).toBe(true)
-		expect(ignore?.({ url: "/api/v1/example/todos" } as IncomingMessage)).toBe(false)
+		expect(ignore?.({ url: "/api/v1/me/permissions" } as IncomingMessage)).toBe(false)
 	})
 
 	it("adds trace ids to log lines without shipping the logs", () => {

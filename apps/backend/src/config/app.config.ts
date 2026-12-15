@@ -15,10 +15,10 @@ const logger = new Logger("AppConfig")
  * large body into memory before a single line of application code ran — a
  * memory-exhaustion path on every mutation route.
  *
- * 100kb is far above the largest legitimate payload this app accepts. The
- * biggest is a support ticket's `concern` field, capped at 5000 characters by
- * the contract (the cap is tighter); even as 4-byte UTF-8 that is ~20kb,
- * leaving room for the rest of the body and generous headroom.
+ * 100kb is far above any legitimate JSON payload this app accepts. A
+ * 5000-character free-text field, even as 4-byte UTF-8, is ~20kb, which leaves
+ * room for the rest of the body and generous headroom. Contracts that accept
+ * long text should cap it well below this.
  *
  * Nginx is set to 1m rather than 100kb on purpose: the proxy limit counts the
  * whole request, so matching the two exactly would let header size decide

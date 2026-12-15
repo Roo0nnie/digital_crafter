@@ -1,7 +1,7 @@
 import { v1Contract } from "@repo/contracts"
 
 // ── Versioned Contracts ──────────────────────────────────────────────
-// Imported by controllers: @Implement(v1.todo.list)
+// Imported by controllers: @Implement(v1.health.check)
 
 export { v1Contract as v1 }
 

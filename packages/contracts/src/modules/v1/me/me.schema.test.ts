@@ -6,11 +6,11 @@ describe("MePermissionsSchema", () => {
 	it("parses current-user roles and permissions", () => {
 		const result: MePermissions = MePermissionsSchema.parse({
 			roles: ["Manager", "User"],
-			permissions: ["posts:*", "users:read"],
+			permissions: ["users:manage", "users:read"],
 		})
 
 		expect(result.roles).toEqual(["Manager", "User"])
-		expect(result.permissions).toEqual(["posts:*", "users:read"])
+		expect(result.permissions).toEqual(["users:manage", "users:read"])
 	})
 
 	it("allows an admin role without expanded permissions", () => {

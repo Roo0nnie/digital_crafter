@@ -90,8 +90,8 @@ export class RbacController {
 
 	// ---------------------------------------------------------------- users
 	// The LIST needs `users:read`; the EMAIL ADDRESSES additionally
-	// need `users:read-directory`. Splitting them means ticket triage no longer
-	// carries the full directory.
+	// need `users:read-directory`. Splitting them means operational user reads
+	// no longer carry the full directory.
 	@RequirePermissions("users:read")
 	@Implement(v1.rbac.users.list)
 	async listUsers(@Session() session?: UserSession) {

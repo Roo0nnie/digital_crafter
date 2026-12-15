@@ -35,7 +35,7 @@ describe("carriesToken", () => {
 })
 
 describe("isAuthenticatedRoute", () => {
-	it.each(["/dashboard", "/account", "/user-management", "/todos", "/submit-ticket", "/session"])(
+	it.each(["/dashboard", "/account", "/user-management", "/session"])(
 		"treats %s as authenticated",
 		path => {
 			expect(isAuthenticatedRoute(url(path))).toBe(true)
@@ -47,8 +47,8 @@ describe("isAuthenticatedRoute", () => {
 	})
 
 	it("does not over-match a similarly-named public route", () => {
-		// `/todos-public` must not be swept up by a prefix check.
-		expect(isAuthenticatedRoute(url("/todos-public"))).toBe(false)
+		// `/dashboard-public` must not be swept up by a prefix check.
+		expect(isAuthenticatedRoute(url("/dashboard-public"))).toBe(false)
 	})
 
 	it.each(["/", "/login", "/register", "/forgot-password", "/~offline"])(
@@ -87,7 +87,9 @@ describe("bypassesServiceWorker", () => {
 	})
 
 	it("bypasses a same-origin /api/v1 URL", () => {
-		expect(bypassesServiceWorker(new URL(`${workerOrigin}/api/v1/todos`), workerOrigin)).toBe(true)
+		expect(
+			bypassesServiceWorker(new URL(`${workerOrigin}/api/v1/me/permissions`), workerOrigin)
+		).toBe(true)
 	})
 
 	it("bypasses bare /api", () => {

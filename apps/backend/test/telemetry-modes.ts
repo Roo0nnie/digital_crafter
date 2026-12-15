@@ -136,14 +136,14 @@ async function stop(child: ChildProcess) {
 async function exercise(port: number) {
 	const base = `http://127.0.0.1:${port}/api/v1`
 	const started = Date.now()
-	const todos = await fetch(`${base}/example/todos?token=tok-abc`, {
+	const probe = await fetch(`${base}/mobile/version-policy?token=tok-abc`, {
 		headers: {
 			"authorization": "Bearer secret-bearer-x",
 			"cookie": "sess=cookie-secret-y",
 			"x-request-id": "rid-secret-z",
 		},
 	})
-	const todosMs = Date.now() - started
+	const probeMs = Date.now() - started
 	await fetch(`${base}/auth/reset-password/reset-secret-w?callbackURL=/x`, { redirect: "manual" })
 	// Node's fetch sends sec-fetch headers, so Better Auth wants a trusted Origin
 	// (403 without one, before any query runs).
@@ -156,7 +156,7 @@ async function exercise(port: number) {
 		body: JSON.stringify({ email: "probe-email-u@example.com", password: "probe-password-v" }),
 	})
 	await fetch(`${base}/health`)
-	return { todosStatus: todos.status, todosMs, signInStatus: signIn.status }
+	return { probeStatus: probe.status, probeMs, signInStatus: signIn.status }
 }
 
 // ---------------------------------------------------------------- checks
@@ -168,13 +168,14 @@ const attr = (span: Span, key: string) => {
 
 function traceChecks(spans: Span[], metrics: Metric[], receiverPort: number): string[] {
 	const failures: string[] = []
-	const isTodos = (span: Span) =>
+	const isProbe = (span: Span) =>
 		[attr(span, "http.route"), attr(span, "url.path"), attr(span, "http.target"), span.name].some(
-			value => typeof value === "string" && value.includes("/example/todos")
+			value => typeof value === "string" && value.includes("/mobile/version-policy")
 		)
 
-	const servers = spans.filter(span => span.kind === SPAN_KIND_SERVER && isTodos(span))
-	if (servers.length !== 1) failures.push(`expected 1 server span for todos, got ${servers.length}`)
+	const servers = spans.filter(span => span.kind === SPAN_KIND_SERVER && isProbe(span))
+	if (servers.length !== 1)
+		failures.push(`expected 1 server span for the probe request, got ${servers.length}`)
 
 	const pg = spans.filter(
 		span =>
@@ -255,12 +256,12 @@ const loggedTraceIds = (output: string) =>
 	new Set([...output.matchAll(/trace_id"?:\s*"?([0-9a-f]{32})/g)].map(match => match[1]))
 
 /**
- * The todos request's log line carries the same trace id as its exported
+ * The probe request's log line carries the same trace id as its exported
  * server span, and a span id next to it.
  */
 function logIdChecks(spans: Span[], output: string): string[] {
 	const server = spans.find(
-		span => span.kind === SPAN_KIND_SERVER && /todos/.test(JSON.stringify(span.attributes))
+		span => span.kind === SPAN_KIND_SERVER && /version-policy/.test(JSON.stringify(span.attributes))
 	) as (Span & { traceId?: string }) | undefined
 	if (!server?.traceId) return ["no server span to match the log line against"]
 	if (!loggedTraceIds(output).has(server.traceId))
@@ -323,8 +324,8 @@ async function main() {
 			name: "OTel endpoint down",
 			env: { ...off, OTEL_ENABLED: "true", OTEL_EXPORTER_OTLP_ENDPOINT: closedUrl },
 			check: run => [
-				...(run.todosStatus === 200 ? [] : [`todos answered ${run.todosStatus}`]),
-				...(run.todosMs < 500 ? [] : [`todos took ${run.todosMs} ms`]),
+				...(run.probeStatus === 200 ? [] : [`the probe answered ${run.probeStatus}`]),
+				...(run.probeMs < 500 ? [] : [`the probe took ${run.probeMs} ms`]),
 				...(run.aliveAfterRequest ? [] : ["the process died"]),
 			],
 		},
@@ -352,7 +353,7 @@ async function main() {
 	for (const mode of modes) {
 		receiver.reset()
 		const { child, output } = await boot(mode.env, ++port)
-		const { todosStatus, todosMs, signInStatus } = await exercise(port)
+		const { probeStatus, probeMs, signInStatus } = await exercise(port)
 		await new Promise(resolve => setTimeout(resolve, 1500))
 		const aliveAfterRequest = child.exitCode === null
 		await stop(child)
@@ -361,8 +362,8 @@ async function main() {
 			metrics: receiver.metrics(),
 			sentry: receiver.sentry(),
 			output: output(),
-			todosStatus,
-			todosMs,
+			probeStatus,
+			probeMs,
 			signInStatus,
 			aliveAfterRequest,
 		}
@@ -381,7 +382,7 @@ async function main() {
 		if (process.env.VERIFY_TELEMETRY_DEBUG) debugDump(run)
 		failed ||= failures.length > 0
 		console.log(
-			`${failures.length ? "FAIL" : "PASS"}  ${mode.name}  (spans ${run.spans.length}, metrics ${run.metrics.length}, todos ${todosStatus} in ${todosMs} ms)`
+			`${failures.length ? "FAIL" : "PASS"}  ${mode.name}  (spans ${run.spans.length}, metrics ${run.metrics.length}, probe ${probeStatus} in ${probeMs} ms)`
 		)
 		for (const failure of failures) console.log(`      - ${failure}`)
 	}
@@ -428,8 +429,8 @@ type Run = {
 	/** Raw Sentry envelopes, when the mode points Sentry at the receiver. */
 	sentry: string
 	output: string
-	todosStatus: number
-	todosMs: number
+	probeStatus: number
+	probeMs: number
 	/** 401 with the database up (unknown user), 500 with it down; 403 means the probe never ran. */
 	signInStatus: number
 	aliveAfterRequest: boolean

@@ -33,25 +33,6 @@ describe("dead weight is gone", () => {
 	})
 })
 
-describe("submit form is real", () => {
-	const page = read("apps/web/app/(site)/(protected)/submit-ticket/page.tsx")
-
-	it("calls the ticket endpoint instead of faking success", () => {
-		expect(page).toContain("useSubmitTicketMutation")
-		// The trap being removed: a timeout, then an unconditional success message.
-		expect(page).not.toContain("setTimeout(resolve, 800)")
-		expect(page).not.toContain("Replace the placeholder handler")
-	})
-
-	it("reports failure to assistive tech as an alert, not a status", () => {
-		expect(page).toContain('role="alert"')
-	})
-
-	it("does not read the form off a released synthetic event", () => {
-		expect(page).not.toContain("event.currentTarget.reset()")
-	})
-})
-
 describe("drizzle 1.0 upgrade is tracked", () => {
 	it("records the deferred upgrade and keeps the pins exact", () => {
 		expect(read("docs/UPGRADES.md")).toContain("drizzle-orm / drizzle-kit 1.0")

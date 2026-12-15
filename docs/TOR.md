@@ -259,7 +259,7 @@ The system is built in this repository (`digital_crafter`), reusing its existing
 | PDF       | Server-side PDF generation                              |
 | Mobile    | `apps/mobile` (Flutter) stays in the repo, not developed in v1 |
 
-Template demo modules (`todos`, `tickets`, `examples`) will be removed before feature work starts.
+Template demo modules (`todos`, `tickets`, `examples`) have been removed from web, backend, contracts and database ahead of feature work. The mobile app still carries its todos screen, which no longer has a backend.
 
 ### Supabase usage
 

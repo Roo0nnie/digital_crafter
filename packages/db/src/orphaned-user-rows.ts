@@ -6,10 +6,9 @@ import { idempotencyKeys, verifications } from "./schema.js"
 /**
  * Deletes the rows a user delete leaves behind.
  *
- * Most of a user's data goes with them automatically: `sessions`, `accounts`,
- * `todos` and `user_roles` all declare `onDelete: "cascade"`, and `tickets`
- * and `audit_log` declare `set null` because a support thread and a record of
- * what someone did must outlive the account.
+ * Most of a user's data goes with them automatically: `sessions`, `accounts`
+ * and `user_roles` all declare `onDelete: "cascade"`, and `audit_log` declares
+ * `set null` because a record of what someone did must outlive the account.
  *
  * Two tables are reachable from a user id but carry **no foreign key**, so the
  * cascade never touches them:

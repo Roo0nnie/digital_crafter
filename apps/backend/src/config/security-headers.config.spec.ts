@@ -134,7 +134,7 @@ function docsAwareApp(): Express {
 	})
 	app.get("/api/v1/spec.json", (_req, res) => res.json({ ok: true }))
 	app.get("/api/v1/health", (_req, res) => res.json({ ok: true }))
-	app.get("/api/v1/example/todos", (_req, res) => res.json([]))
+	app.get("/api/v1/mobile/version-policy", (_req, res) => res.json({}))
 	app.get("/api/v1/auth/get-session", (_req, res) => res.json(null))
 	app.get("/boom", () => {
 		throw new Error("handler failure")
@@ -204,7 +204,7 @@ describe("docs route CSP", () => {
 	it.each([
 		"/api/v1/spec.json",
 		"/api/v1/health",
-		"/api/v1/example/todos",
+		"/api/v1/mobile/version-policy",
 		"/api/v1/auth/get-session",
 	])("keeps the API policy on %s while docs are enabled", async path => {
 		const response = await request(docsAwareApp()).get(path)

@@ -205,7 +205,7 @@ pnpm --filter @repo/web start
    - Navigate to that same route; verify it renders from cache.
 
 5. **API not cached — NetworkOnly** (requires the live backend from Prerequisites)
-   - **While online**, visit a page that performs an API request (e.g. the todos page).
+   - **While online**, visit a page that performs an API request (e.g. the dashboard).
    - Open DevTools → **Network** and confirm the `/api/*` request appears and returns a real response (status 200, served from the network — not `(from ServiceWorker)` / `(disk cache)`). This proves API traffic actually succeeded; an empty cache is only meaningful once a real request has run.
    - Open DevTools → **Application** → **Cache Storage**; confirm no entries with `/api/` paths appear in any cache.
    - Now set DevTools → **Network** → **Offline** and reload / re-trigger the same API request; verify it **fails with a network error** rather than returning the earlier response. A stale response here would mean the API was cached — the NetworkOnly rule is only proven when the offline request fails.
@@ -265,30 +265,16 @@ pnpm --filter @repo/web start
 - Update `APP_NAME`, `APP_SHORT_NAME`, `APP_DESCRIPTION`, and `APP_THEME_COLOR` in `core/lib/app-config.ts` for the target product.
 - Optionally replace `public/favicon.ico` with a true multi-size ICO using a dedicated tool (e.g. `png-to-ico`).
 
-## Offline Todo Sync
+## Offline Sync
 
-Builds on the PWA service worker to make todo reads and writes survive going offline, then auto-reconcile with the backend on reconnect — without creating duplicate rows.
+Infrastructure for reads and writes that survive going offline and reconcile with the backend on reconnect, without creating duplicate rows. No feature uses the write half yet; the template's demo todos feature that exercised it has been removed.
 
 ### Behavior
 
-- **Cached reads**: The TanStack Query client runs with `networkMode: "offlineFirst"`, `gcTime: 24h`, and IndexedDB persistence via `PersistQueryClientProvider`. Previously loaded todos paint instantly from the persisted cache on reload, even while offline.
-- **Queued offline writes**: Mutations use `networkMode: "online"`, so create/update/delete operations issued while offline are **paused** (not failed) and persisted to IndexedDB. The sync status indicator shows `Offline · N queued changes` while writes wait for connectivity.
-- **Idempotent replay**: Each mutation carries a stable `crypto.randomUUID()` `Idempotency-Key` generated at call time. On reconnect, `resumePausedMutations()` replays the queue. The backend `idempotency_keys` table returns the stored response for any key already processed, so a duplicate replay never creates a second row.
-- **Auth-expired replay**: If a session expires while offline, replayed mutations receive a 401/403. `useTodoReplayErrors` (in `todos.hooks.ts`) surfaces these with a user-visible message ("Your session expired. Sign in again to sync your queued changes.") rather than silently dropping them.
-- **Mutation defaults registration**: `registerTodosMutationDefaults` is called synchronously in `QueryProvider` and again in the `onSuccess` callback of `PersistQueryClientProvider`, ensuring rehydrated paused mutations have their `mutationFn` and lifecycle callbacks restored before `resumePausedMutations()` runs.
-
-### Manual Verification — Offline Todo Sync
-
-Prerequisites: a live backend plus a production web build (see the PWA "Manual Test Checklist → Prerequisites" above). Then:
-
-1. **Load todos online** — Start the backend and the production web build. Navigate to the todos page. Confirm todos load and appear in the list.
-2. **Go offline** — DevTools → **Network** → **Offline**. Confirm the sync indicator shows `Offline`.
-3. **Navigate cached pages** — While offline, navigate away and back to the todos page. Confirm previously loaded todos still render from cache (no blank/error state).
-4. **Create/edit/delete offline** — While offline, add a new todo, toggle an existing one, and delete one. Confirm the UI updates immediately (optimistic). Confirm the indicator shows `Offline · N queued changes`.
-5. **Reload offline** — Hard-reload the page while still offline. Confirm cached todos are still visible and the queued-changes count is preserved (mutations rehydrate from IndexedDB).
-6. **Reconnect and auto-sync** — Restore network (DevTools → Network → **No throttling**). Confirm the indicator briefly shows `Syncing N changes`, then `Back online`. Confirm the todos list reconciles with server data (optimistic ids replaced by server ids).
-7. **Duplicate-safety / idempotency check** — Simulate a lost response: create a todo offline, go online briefly so the write fires but drop/block the response (e.g. via DevTools request blocking after the request leaves the client), then replay. Confirm only **one** todo row appears in the backend database — not two.
-8. **Typecheck and lint** — Run `pnpm --filter @repo/web typecheck` and `pnpm --filter @repo/web lint`; both must pass with no errors.
+- **Cached reads**: The TanStack Query client runs with `networkMode: "offlineFirst"`, `gcTime: 24h`, and IndexedDB persistence via `PersistQueryClientProvider`. Previously loaded queries paint instantly from the persisted cache on reload, even while offline. The `session` and `rbac` roots are never persisted (see `NON_PERSISTED_QUERY_ROOTS` in `services/tanstack-query/query-client.ts`).
+- **Queued offline writes**: Mutations use `networkMode: "online"`, so mutations issued while offline are **paused** (not failed) and persisted to IndexedDB. The sync status indicator shows `Offline · N queued changes` while writes wait for connectivity.
+- **Idempotent replay**: A mutation that sends a stable `crypto.randomUUID()` `Idempotency-Key`, generated at call time, to an endpoint using the backend `IdempotencyInterceptor` can be replayed safely: the backend `idempotency_keys` table returns the stored response for any key already processed.
+- **Mutation defaults registration**: A feature whose writes must survive a reload registers `queryClient.setMutationDefaults(...)` in `QueryProvider` (synchronously, and again in the `onSuccess` callback of `PersistQueryClientProvider`), so rehydrated paused mutations have their `mutationFn` and lifecycle callbacks restored before `resumePausedMutations()` runs. Stamp queued variables with `stampIdentity`; on restore, paused mutations queued by a different user are discarded before replay (`services/tanstack-query/paused-mutation-identity.ts`).
 
 ### OFS-4 — Files Changed
 
@@ -296,4 +282,4 @@ Prerequisites: a live backend plus a production web build (see the PWA "Manual T
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `apps/web/features/pwa/components/network-status-indicator.tsx` | Extended with queued/syncing count from TanStack mutation state; defers the "Back online" flash until queued replay drains |
 | `apps/web/app/layout.tsx`                                       | Mounts `NetworkStatusIndicator` in the existing provider tree so it renders on every route                                 |
-| `apps/web/README.md`                                            | Added Offline Todo Sync section with behavior notes and verification checklist                                             |
+| `apps/web/README.md`                                            | Added Offline Sync section with behavior notes                                                                             |

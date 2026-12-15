@@ -46,33 +46,33 @@ The browser SDK sends everything to `/ingest` on the app's own origin, so the CS
 
 A flag is on only when PostHog positively says so. Analytics off, PostHog down, slow or erroring, or an unknown flag: all read as off. A flag can only add behaviour, and an outage can only take it away.
 
-| Where   | How                                                                                                                   | Example                                                        |
-| ------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Web     | `useFeatureFlag("key")`; re-renders when flags load                                                                   | `template-preview` shows a Preview badge on `/examples/todos`  |
-| Backend | `@FeatureFlag("key")` on a signed-in handler; off answers 404. Or inject `FeatureFlagsService.isEnabled(key, userId)` | `template-preview` gates `GET /api/v1/example/feature-preview` |
-| Mobile  | `ref.watch(featureFlagProvider("key"))`; re-reads when flags load                                                     | `mobile-preview` shows a Preview section in Settings           |
+| Where   | How                                                                                                                   | Example                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Web     | `useFeatureFlag("key")`; re-renders when flags load                                                                   | No web flag is wired up                              |
+| Backend | `@FeatureFlag("key")` on a signed-in handler; off answers 404. Or inject `FeatureFlagsService.isEnabled(key, userId)` | No backend route is flagged                          |
+| Mobile  | `ref.watch(featureFlagProvider("key"))`; re-reads when flags load                                                     | `mobile-preview` shows a Preview section in Settings |
 
 Backend flag checks never wait longer than 1500 ms. A timeout or error is logged once per flag (never with the user id) and reads as off.
 
 ## Privacy defaults
 
 - `before_send` on web and backend (and the Dart twin on mobile) drops every key on the `@repo/observability` deny-list (the list the request logger and Sentry use) at any depth, and redacts credential query parameters (`?token=`) in URL properties such as `$current_url` and `$referrer`.
-- No click autocapture on web: it records the visible text of whatever is clicked, which can be an email on screen, and the scrub only sees property names. Capture named events instead (`posthog.capture("todo_created")`).
+- No click autocapture on web: it records the visible text of whatever is clicked, which can be an email on screen, and the scrub only sees property names. Capture named events instead (`posthog.capture("form_submitted")`).
 - The web `before_send` keeps PostHog's own `token` property (the public project key, which posthog-js requires on every event) while a `token` anywhere inside app data is still removed.
 - No session replay, no surveys, no scripts loaded from PostHog at runtime (`disable_external_dependency_loading`), and `defaults` pinned to a date so an SDK upgrade cannot quietly change what is captured.
 - Project settings on the Quanby PostHog project (set in PostHog, not in code): **Discard client IP data** is on, and a **Drop precise location** transformation runs after GeoIP and nulls postal code, latitude, longitude and accuracy radius. Country, region and city are kept.
 
 ## Verification
 
-- Off: boot web and backend with no PostHog env. No `PostHog` log line, no connection to `*.posthog.com`, `/ingest/*` answers 404, `GET /api/v1/example/feature-preview` answers 404 when signed in.
-- On: set the env above, sign in on web. A `$pageview` and an `$identify` under the user id appear in PostHog's activity view. Turn `template-preview` to 100%: the badge appears after a reload and the example route answers 200.
-- Outage: point `POSTHOG_HOST` at an address that never answers. The example route answers 404 within about 1.5 s; other routes are unaffected.
+- Off: boot web and backend with no PostHog env. No `PostHog` log line, no connection to `*.posthog.com`, `/ingest/*` answers 404.
+- On: set the env above, sign in on web. A `$pageview` and an `$identify` under the user id appear in PostHog's activity view. A route behind `@FeatureFlag("key")` answers 200 once the flag is at 100% for that user.
+- Outage: point `POSTHOG_HOST` at an address that never answers. A flagged route answers 404 within about 1.5 s; other routes are unaffected.
 
 ## Residual risks and accepted trade-offs
 
 - Web identity relies on a localStorage marker. With storage disabled (some private modes) a signed-out page cannot tell that a reset is due; sign-out itself still resets.
 - A session-service outage reads as signed out, so an identified browser resets and re-identifies when the session returns.
-- The example flags (`template-preview`, `mobile-preview`) are demos. A project built from the template should replace them with its own.
+- The mobile example flag (`mobile-preview`) is a demo. The web and backend `template-preview` examples have been removed; add real flags as features need them.
 
 ## Official documentation
 

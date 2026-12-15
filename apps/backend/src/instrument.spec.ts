@@ -407,9 +407,9 @@ describe("instrument (Sentry bootstrap)", () => {
 		// carry the raw URL, query included, in four attributes.
 		it("redacts credential query params in a transaction's span data and descriptions", () => {
 			const urlData = {
-				"url.full": "http://localhost:3000/api/v1/example/todos?token=live-token",
-				"http.target": "/api/v1/example/todos?token=live-token",
-				"http.url": "/api/v1/example/todos?token=live-token",
+				"url.full": "http://localhost:3000/api/v1/me/permissions?token=live-token",
+				"http.target": "/api/v1/me/permissions?token=live-token",
+				"http.url": "/api/v1/me/permissions?token=live-token",
 				"http.query": "token=live-token",
 			}
 			const scrubbed = initOptions().beforeSendTransaction({
@@ -432,7 +432,7 @@ describe("instrument (Sentry bootstrap)", () => {
 			}
 			expect(event.contexts.trace.data["http.query"]).toBe("token=[REDACTED]")
 			expect(event.spans[0]?.data["url.full"]).toBe(
-				"http://localhost:3000/api/v1/example/todos?token=[REDACTED]"
+				"http://localhost:3000/api/v1/me/permissions?token=[REDACTED]"
 			)
 			expect(JSON.stringify(scrubbed)).not.toContain("live-token")
 		})
@@ -650,7 +650,7 @@ describe("instrument (Sentry bootstrap)", () => {
 
 		it("samples everything else at the configured rate", () => {
 			expect(
-				sampler()({ name: "GET /api/v1/tickets", inheritOrSampleWith: fallback => fallback })
+				sampler()({ name: "GET /api/v1/rbac/roles", inheritOrSampleWith: fallback => fallback })
 			).toBe(0.5)
 		})
 	})

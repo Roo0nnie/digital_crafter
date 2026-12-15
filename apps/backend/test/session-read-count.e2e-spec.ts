@@ -148,11 +148,11 @@ describe("session reads per request (e2e)", () => {
 		expect(resolved).toBe(0)
 	})
 
-	it("keeps the public todo list reachable without a session", async () => {
-		const response = await hit("/api/v1/example/todos")
+	it("keeps the public mobile version policy reachable without a session", async () => {
+		const response = await hit("/api/v1/mobile/version-policy")
 
 		expect(response.status).toBe(200)
-		expect(Array.isArray(response.body)).toBe(true)
+		expect(response.body).toEqual(expect.any(Object))
 		expect(calls).toBe(1)
 		expect(resolved).toBe(0)
 	})

@@ -18,8 +18,7 @@ const PERMISSION_NAMES: string[] = Array.from(
  * Directory PII is split from operational reads.
  *
  * `users:read` yielded the complete email directory, so granting someone
- * support-ticket triage (also gated on `users:read`) handed them every
- * address as a side effect.
+ * operational read access handed them every address as a side effect.
  */
 
 describe("permission catalog", () => {
@@ -27,7 +26,7 @@ describe("permission catalog", () => {
 		expect(PERMISSION_NAMES).toContain("users:read-directory")
 	})
 
-	it("keeps users:read, so the ticket gate is unaffected", () => {
+	it("keeps users:read for operational user listing", () => {
 		expect(PERMISSION_NAMES).toContain("users:read")
 	})
 

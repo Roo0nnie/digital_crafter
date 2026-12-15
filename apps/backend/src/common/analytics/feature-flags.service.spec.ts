@@ -9,32 +9,30 @@ function clientWith(evaluateFlags: jest.Mock): PostHog {
 }
 
 function flagsSaying(enabled: boolean) {
-	return { isEnabled: (key: string) => (key === "template-preview" ? enabled : false) }
+	return { isEnabled: (key: string) => (key === "example-flag" ? enabled : false) }
 }
 
 describe("FeatureFlagsService", () => {
 	afterEach(() => jest.useRealTimers())
 
 	it("reads off when analytics is off (no client)", async () => {
-		await expect(new FeatureFlagsService(null).isEnabled("template-preview", "u1")).resolves.toBe(
-			false
-		)
+		await expect(new FeatureFlagsService(null).isEnabled("example-flag", "u1")).resolves.toBe(false)
 	})
 
 	it("reads on when PostHog says on, asking only for that flag and that user", async () => {
 		const evaluateFlags = jest.fn().mockResolvedValue(flagsSaying(true))
 
 		await expect(
-			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("template-preview", "u1")
+			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("example-flag", "u1")
 		).resolves.toBe(true)
-		expect(evaluateFlags).toHaveBeenCalledWith("u1", { flagKeys: ["template-preview"] })
+		expect(evaluateFlags).toHaveBeenCalledWith("u1", { flagKeys: ["example-flag"] })
 	})
 
 	it("reads off when PostHog says off", async () => {
 		const evaluateFlags = jest.fn().mockResolvedValue(flagsSaying(false))
 
 		await expect(
-			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("template-preview", "u1")
+			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("example-flag", "u1")
 		).resolves.toBe(false)
 	})
 
@@ -42,7 +40,7 @@ describe("FeatureFlagsService", () => {
 		const evaluateFlags = jest.fn().mockRejectedValue(new Error("PostHog unreachable"))
 
 		await expect(
-			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("template-preview", "u1")
+			new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled("example-flag", "u1")
 		).resolves.toBe(false)
 	})
 
@@ -51,7 +49,7 @@ describe("FeatureFlagsService", () => {
 		const evaluateFlags = jest.fn().mockReturnValue(new Promise(() => {}))
 
 		const result = new FeatureFlagsService(clientWith(evaluateFlags)).isEnabled(
-			"template-preview",
+			"example-flag",
 			"u1"
 		)
 		await jest.advanceTimersByTimeAsync(POSTHOG_FLAG_TIMEOUT_MS)

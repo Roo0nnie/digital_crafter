@@ -163,42 +163,35 @@ describe("PasswordInput", () => {
 - **Globals**: enabled
 - **Path alias**: `@` → `packages/contracts/src`
 
-Schema tests live next to the contract file they validate:
+Schema tests live next to the schema file they validate:
 
 ```
-packages/contracts/src/modules/v1/examples/todos/
-├── todos.contract.ts
-└── todos.schema.test.ts
+packages/contracts/src/modules/v1/me/
+├── me.contract.ts
+├── me.schema.ts
+└── me.schema.test.ts
 ```
 
 #### Schema test example
 
 ```typescript
-// todos.schema.test.ts
-import { TodoSchema, CreateTodoSchema, TodoIdSchema } from "./todos.contract"
+// me.schema.test.ts
+import { MePermissionsSchema } from "./me.schema"
 
-describe("TodoSchema", () => {
-  it("accepts a valid todo", () => {
-    const result = TodoSchema.safeParse({
-      id: 1,
-      title: "Buy milk",
-      completed: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+describe("MePermissionsSchema", () => {
+  it("parses current-user roles and permissions", () => {
+    const result = MePermissionsSchema.safeParse({
+      roles: ["Manager"],
+      permissions: ["users:read"],
     })
     expect(result.success).toBe(true)
   })
 
-  it("rejects a todo with an empty title", () => {
-    const result = TodoSchema.safeParse({ id: 1, title: "" })
-    expect(result.success).toBe(false)
-    expect(result.error?.issues[0].path).toContain("title")
-  })
-})
-
-describe("TodoIdSchema", () => {
-  it("rejects zero", () => {
-    const result = TodoIdSchema.safeParse(0)
+  it("rejects non-catalog permission names", () => {
+    const result = MePermissionsSchema.safeParse({
+      roles: ["Owner"],
+      permissions: ["billing:read"],
+    })
     expect(result.success).toBe(false)
   })
 })
@@ -251,20 +244,14 @@ BASE_URL=https://staging.example.com pnpm test:e2e:web
 Add files to `packages/e2e-web/tests/`:
 
 ```typescript
-// packages/e2e-web/tests/todos.spec.ts
+// packages/e2e-web/tests/home.spec.ts
 import { test, expect } from "@playwright/test"
 
-test.describe("Todos page", () => {
-  test("displays empty state when no todos exist", async ({ page }) => {
-    await page.goto("/todos")
-    await expect(page.getByText("No todos yet")).toBeVisible()
-  })
-
-  test("creates a new todo", async ({ page }) => {
-    await page.goto("/todos")
-    await page.getByPlaceholder("Add a todo").fill("Buy milk")
-    await page.getByRole("button", { name: "Add" }).click()
-    await expect(page.getByText("Buy milk")).toBeVisible()
+test.describe("Home page", () => {
+  test("links to the login page", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("link", { name: /login/i }).click()
+    await expect(page).toHaveURL(/\/login/)
   })
 })
 ```
@@ -325,12 +312,12 @@ Tests fail if coverage drops below these thresholds:
 
 ### File naming
 
-| Type        | Pattern      | Example                |
-| ----------- | ------------ | ---------------------- |
-| Unit / hook | `*.test.ts`  | `use-auth.test.ts`     |
-| Component   | `*.test.tsx` | `todo-card.test.tsx`   |
-| Schema      | `*.test.ts`  | `todos.schema.test.ts` |
-| E2E         | `*.spec.ts`  | `checkout.spec.ts`     |
+| Type        | Pattern      | Example              |
+| ----------- | ------------ | -------------------- |
+| Unit / hook | `*.test.ts`  | `use-auth.test.ts`   |
+| Component   | `*.test.tsx` | `item-card.test.tsx` |
+| Schema      | `*.test.ts`  | `me.schema.test.ts`  |
+| E2E         | `*.spec.ts`  | `checkout.spec.ts`   |
 
 ### Co-location rule
 
@@ -338,11 +325,11 @@ Test files live **next to the file they test** — not in a separate `__tests__`
 
 ```
 # Correct
-features/todos/components/todo-card.tsx
-features/todos/components/todo-card.test.tsx
+features/items/components/item-card.tsx
+features/items/components/item-card.test.tsx
 
 # Wrong
-features/todos/__tests__/todo-card.test.tsx
+features/items/__tests__/item-card.test.tsx
 ```
 
 ### Mocking
@@ -383,10 +370,8 @@ beforeEach(() => {
 ```typescript
 vi.mock("@/services/orpc/client", () => ({
   orpc: {
-    example: {
-      todo: {
-        list: { queryOptions: vi.fn(() => ({ queryKey: ["todos"], queryFn: vi.fn() })) },
-      },
+    items: {
+      list: { queryOptions: vi.fn(() => ({ queryKey: ["items"], queryFn: vi.fn() })) },
     },
   },
 }))
@@ -397,10 +382,10 @@ vi.mock("@/services/orpc/client", () => ({
 ```typescript
 import { render, screen, waitFor } from "@testing-library/react"
 
-it("loads and displays todos", async () => {
-  render(<TodoList />)
+it("loads and displays items", async () => {
+  render(<ItemList />)
   await waitFor(() => {
-    expect(screen.getByText("Buy milk")).toBeInTheDocument()
+    expect(screen.getByText("First item")).toBeInTheDocument()
   })
 })
 ```

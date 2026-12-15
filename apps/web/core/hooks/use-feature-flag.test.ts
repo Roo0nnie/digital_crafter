@@ -32,7 +32,7 @@ describe("useFeatureFlag", () => {
 	it("reads off and never subscribes when analytics is off", () => {
 		const { client } = fakeClient()
 
-		const { result } = renderHook(() => useFeatureFlag("template-preview", client, false))
+		const { result } = renderHook(() => useFeatureFlag("example-flag", client, false))
 
 		expect(result.current).toBe(false)
 		expect(client.onFeatureFlags).not.toHaveBeenCalled()
@@ -41,10 +41,10 @@ describe("useFeatureFlag", () => {
 	it("reads off before flags load, then on once they load with the flag on", () => {
 		const { client, load } = fakeClient()
 
-		const { result } = renderHook(() => useFeatureFlag("template-preview", client, true))
+		const { result } = renderHook(() => useFeatureFlag("example-flag", client, true))
 		expect(result.current).toBe(false)
 
-		act(() => load({ "template-preview": true }))
+		act(() => load({ "example-flag": true }))
 
 		expect(result.current).toBe(true)
 	})
@@ -52,7 +52,7 @@ describe("useFeatureFlag", () => {
 	it("stops listening when the component unmounts", () => {
 		const { client, unsubscribe } = fakeClient()
 
-		const { unmount } = renderHook(() => useFeatureFlag("template-preview", client, true))
+		const { unmount } = renderHook(() => useFeatureFlag("example-flag", client, true))
 		unmount()
 
 		expect(unsubscribe).toHaveBeenCalled()

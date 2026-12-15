@@ -18,10 +18,10 @@ packages/db/
 
 ```typescript
 import { db } from "@repo/db"
-import { todos, users } from "@repo/db/schema"
+import { users } from "@repo/db/schema"
 
 // Query examples
-const allTodos = await db.select().from(todos)
+const allUsers = await db.select().from(users)
 const user = await db.query.users.findFirst({ where: eq(users.id, "123") })
 ```
 

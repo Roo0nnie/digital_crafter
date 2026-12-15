@@ -6,7 +6,7 @@ import { ScrubbingSpanExporter, scrubSpanAttributes } from "./scrubbing-span-exp
 
 function spanWith(attributes: Record<string, unknown>): ReadableSpan {
 	return {
-		name: "GET /api/v1/example/todos",
+		name: "GET /api/v1/me/permissions",
 		attributes,
 		spanContext: () => ({ traceId: "t".repeat(32), spanId: "s".repeat(16), traceFlags: 1 }),
 	} as unknown as ReadableSpan
@@ -48,8 +48,8 @@ describe("scrubSpanAttributes", () => {
 		"http.request.header.x_request_id",
 		"http.request.header.x-request-id",
 	])("drops %s", key => {
-		expect(scrubSpanAttributes({ [key]: ["secret"], "http.route": "/todos" })).toEqual({
-			"http.route": "/todos",
+		expect(scrubSpanAttributes({ [key]: ["secret"], "http.route": "/me/permissions" })).toEqual({
+			"http.route": "/me/permissions",
 		})
 	})
 
@@ -89,7 +89,7 @@ describe("scrubSpanAttributes", () => {
 	)
 
 	it("leaves unrelated attributes alone", () => {
-		const attributes = { "http.route": "/todos", "http.response.status_code": 200 }
+		const attributes = { "http.route": "/me/permissions", "http.response.status_code": 200 }
 		expect(scrubSpanAttributes(attributes)).toEqual(attributes)
 	})
 })
@@ -99,14 +99,14 @@ describe("ScrubbingSpanExporter", () => {
 		const { exporter, received } = recordingExporter()
 		const span = spanWith({
 			"http.request.header.authorization": ["Bearer x"],
-			"http.route": "/todos",
+			"http.route": "/me/permissions",
 		})
 		const done = jest.fn()
 
 		new ScrubbingSpanExporter(exporter).export([span], done)
 
 		const [exported] = received[0] ?? []
-		expect(exported?.attributes).toEqual({ "http.route": "/todos" })
+		expect(exported?.attributes).toEqual({ "http.route": "/me/permissions" })
 		expect(exported?.spanContext().spanId).toBe("s".repeat(16))
 		expect(Object.keys(span.attributes)).toContain("http.request.header.authorization")
 		expect(done).toHaveBeenCalledWith({ code: ExportResultCode.SUCCESS })
